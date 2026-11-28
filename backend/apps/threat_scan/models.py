@@ -116,7 +116,7 @@ class ScamReport(models.Model):
         ("verified", "Verified"),
         ("rejected", "Rejected"),
     ]
-
+    evidence_snapshot = models.JSONField(null=True, blank=True)
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField()
     scan_id = models.UUIDField(null=True, blank=True)

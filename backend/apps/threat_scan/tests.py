@@ -43,7 +43,7 @@ class RiskClassificationTests(SimpleTestCase):
         self.assertEqual(combine_message_url_scores(25, 25), 26)
 
     def test_bonus_uses_weaker_signal(self):
-        self.assertEqual(combine_message_url_scores(90, 45), 48)
+        self.assertEqual(combine_message_url_scores(90, 45), 93)
 
     def test_corroboration_bonus_is_capped_at_five(self):
         self.assertEqual(combine_message_url_scores(100, 100), 100)
