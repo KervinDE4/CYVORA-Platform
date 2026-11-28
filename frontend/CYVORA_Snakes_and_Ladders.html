@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101733">
+<title>CYVORA: Snakes &amp; Ladders</title>
+<style>
+:root{--bg1:#0e0a2b;--bg2:#2b0f63;--pink:#ff3d81;--cyan:#19e3ff;--sun:#ffc93c;--mint:#2dffb2;--text:#f4f1ff;--muted:#b9b1e6;--glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:14px 16px 24px}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.brand svg{width:38px;flex:none;filter:drop-shadow(0 4px 10px rgba(25,227,255,.45))}
+h1{font-size:1.45rem;margin:0;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(90deg,var(--pink),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pl{flex:1;min-width:120px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:var(--glass);font-size:.9rem}
+.pl.on{border-color:var(--cyan);box-shadow:0 0 16px rgba(25,227,255,.35)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+select{padding:6px;border-radius:8px;border:1px solid var(--line);background:#1b1450}
+#board{display:grid;grid-template-columns:repeat(10,1fr);aspect-ratio:1;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(0,0,0,.2)}
+.c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border:.5px solid rgba(255,255,255,.1);min-width:0;background:rgba(255,255,255,.05)}
+.c.a{background:rgba(255,255,255,.11)}
+.c b{position:absolute;top:1px;left:3px;font-weight:600;font-size:clamp(7px,2vw,10px);color:var(--muted)}
+.c .ic{font-size:clamp(11px,3.6vw,20px);line-height:1}
+.c .t{font-size:clamp(7px,2vw,10px);font-weight:800}
+.c.s .t{color:var(--pink)}.c.l .t{color:var(--mint)}
+.c.s{box-shadow:inset 0 0 12px rgba(255,61,129,.3)}.c.l{box-shadow:inset 0 0 12px rgba(45,255,178,.28)}
+.tk{position:absolute;bottom:2px;right:2px;display:flex;gap:1px}
+.tk i{width:clamp(9px,2.6vw,15px);height:clamp(9px,2.6vw,15px);border-radius:50%;border:2px solid #fff}
+.key{color:var(--muted);font-size:.82rem;margin:8px 0 0}
+.panel{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.row{display:flex;align-items:center;gap:14px}
+.die{font-size:60px;line-height:1;width:72px;text-align:center}
+.die.spin{animation:sp .25s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.btn{padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,var(--pink),#ff8a3d);color:#fff;font-weight:800;box-shadow:0 8px 20px rgba(255,61,129,.4)}
+.btn:disabled{opacity:.4;box-shadow:none;cursor:default}
+#msg{margin:0 0 8px;font-size:.95rem}
+#qa{margin-top:12px;display:none}
+#qa h2{font-size:1.05rem;margin:0 0 10px}
+.o{display:block;width:100%;text-align:left;margin:7px 0;padding:11px 13px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.06)}
+.o.u{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;word-break:break-all}
+.o:hover:not(:disabled){border-color:var(--cyan)}
+.o.ok{border-color:var(--mint);background:rgba(45,255,178,.18)}
+.o.bad{border-color:var(--pink);background:rgba(255,61,129,.2)}
+#fb{margin:8px 0;font-size:.92rem}
+#win{display:none;position:fixed;inset:0;background:rgba(5,3,20,.75);align-items:center;justify-content:center;padding:20px;z-index:5}
+#win div{background:#1a1450;border:1px solid var(--line);padding:26px;border-radius:20px;text-align:center;max-width:340px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#board{position:relative;background:#fff}
+.c{border:1px solid rgba(255,255,255,.7)}
+.c.k0{background:#2e9e3e}.c.k1{background:#e5e82a}.c.k2{background:#e23a2e}.c.k3{background:#1f6fd0}.c.k4{background:#fff}
+.c b{z-index:2;color:#fff;font-size:clamp(9px,2.6vw,13px);text-shadow:0 0 2px rgba(0,0,0,.6)}
+.c.k1 b,.c.k4 b{color:#1a1540;text-shadow:none}
+.c .ic,.c .t{display:none}
+.c.s,.c.l{box-shadow:none}
+#board svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.tk{z-index:3}.tk i{box-shadow:0 0 0 1px #000}
+</style></head><body><main>
+<div class="brand"><svg viewBox="0 0 100 104"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19e3ff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs><path d="M50 4L90 17V50C90 76 72 92 50 100 28 92 10 76 10 50V17Z" fill="url(#mg)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><g fill="#101030"><circle cx="38" cy="46" r="4.5"/><circle cx="62" cy="46" r="4.5"/></g><path d="M38 60q12 14 24 0" fill="none" stroke="#101030" stroke-width="4.5" stroke-linecap="round"/></svg>
+<h1>CYVORA Snakes &amp; Ladders</h1></div>
+<p class="sub">Roll the dice, then answer a scam-awareness question. Right: move forward by your roll. Wrong: slip back by your roll. First to square 100 wins.</p>
+<div class="bar"><div class="pl" id="p0"></div><div class="pl" id="p1"></div>
+<label style="font-size:.85rem">Players <select id="np"><option>1</option><option selected>2</option></select></label></div>
+<div id="board"></div>
+<p class="key">🐍 snakes slide you down · 🪜 ladders climb you up (only when you answer correctly and land on them)</p>
+<div class="panel">
+<div class="row"><div class="die" id="die">🎲</div>
+<div><p id="msg"></p><button class="btn" id="roll">Roll the dice</button></div></div>
+<div id="qa"><h2 id="q"></h2><div id="opts"></div><p id="fb"></p><button class="btn" id="go" style="display:none">Continue</button></div>
+</div>
+<div id="win"><div><h2 id="wt" style="margin-top:0"></h2><p>You’re a Scam Slayer. Teach someone else what you learned today.</p><button class="btn" onclick="reset()">Play again</button></div></div>
+</main>
+<script>
+var SN={17:7,54:33,62:18,64:60,87:45,93:73,95:75,98:79},LZ={4:15,9:31,19:38,34:85,51:67,71:91,80:99};
+var COL=["#19e3ff","#ff3d81"],NAMES=["Player 1","Player 2"],FACE="⚀⚁⚂⚃⚄⚅";
+var Q=[
+["An SMS says your MoMo account will be BLOCKED today. Verify now at a link and enter your PIN. What do you do?",["Tap the link and enter your PIN quickly","Ignore the link and check in the official app or by dialling the official code yourself","Reply with your PIN so they can verify you","Forward the link to friends"],1,"Fake urgency plus a PIN request is the scam. No provider asks for your PIN by link or message."],
+["Which of these is the real government website?",["http://sars-efiling-refund.co/claim","https://login.fnb-secure-verify.com/eswatini","https://www.sars.gov.za/","https://paypal.com.account-verify.help/login"],2,"South African government sites end in .gov.za. The others use lookalike domains.",1],
+["A WhatsApp message says you’re shortlisted for a job and must pay a E500 registration fee and send your ID photo. This is…",["Normal hiring practice","A job-fee scam: real employers never charge you to be hired","Fine if the logo looks right","Safe if you pay by MoMo"],1,"The fee is the scam, and your ID can be used for identity theft."],
+["“Hi Mum, I dropped my phone, this is my new number. Please send E1,500 on MoMo urgently.” First step?",["Send the money, it’s urgent","Ask for a photo","Call the old number or another relative to confirm before sending anything","Reply asking for their bank details"],2,"Impersonation plus urgency is the pattern. A family code word helps."],
+["You get an SMS saying you won E50,000 in a mega draw you never entered, and must pay a E200 processing fee. You should…",["Pay the small fee, E50,000 is worth it","Delete and block it: real prizes never ask you to pay first","Ask a friend to pay the fee","Send half the fee"],1,"You can’t win a draw you never entered, and the fee is how they steal from you."],
+["Your “KYC has expired” SMS has a bit.ly link and threatens suspension. What’s the safe move?",["Tap the shortened link and update now","Don’t tap it: shortened links hide the real site, so update only in-store or in the official app","Reply STOP","Share it in the family group"],1,"Threat plus a deadline plus a hidden link is a classic scam."],
+["An SMS says: “Unusual login detected. Call 7600 5555 immediately or your card will be cancelled.” You should…",["Call the number in the message","Hang up on any caller and phone the number printed on your card","Send your card details by SMS","Ignore your bank forever"],1,"The number in the message leads to the scammer, who then asks for your details."],
+["A “SARS” SMS promises a R4,820.50 tax refund if you claim within 24 hours via a link. Best response?",["Claim it quickly before it expires","Don’t use the link: check only on the official tax authority website or app by typing the address yourself","Pay a small admin fee","Reply with your ID number"],1,"Refunds don’t arrive by surprise SMS link, and the deadline is meant to stop you checking."],
+["An SMS says your SRD grant is on hold and asks you to confirm your ID and banking PIN. What does that tell you?",["It’s official, confirm it","No agency asks for your banking PIN, so it’s a scam","It’s safe if it has a .top link","Only enter half the PIN"],1,"Use only official government channels. With your ID and PIN, criminals can take over your accounts."],
+["“Your account is overdue. Power will be disconnected in 2 hours. Pay now: link.” What’s the safest action?",["Pay through the link right away","Pay only through your usual app, vendor or the official website, not a message link","Send money to the number given","Panic and call every contact"],1,"Real utilities give proper notice, not a two-hour countdown."],
+["Which SMS is most likely legitimate?",["“Your OTP is 482913. Expires in 5 minutes. Never share this code with anyone, including our staff.”","“Your OTP is 482913. Call us immediately to confirm it.”","“Share the OTP with our agent to avoid account closure.”","“Click here and enter the OTP to claim your prize.”"],0,"A real OTP message only gives you the code and warns you not to share it."],
+["A stranger messages “Sorry, wrong number!” then tells you how much they made trading crypto and offers to show you the platform. This is…",["A lucky chance to earn money","A friendly stranger, so it’s safe","A scam designed to build trust and then take your deposit","Safe if you invest only a little"],2,"Stop replying and block them. The platform is fake and deposits disappear."],
+["A pop-up says your device has 3 viruses and tells you to call a support number now and not close the page. What do you do?",["Call the number immediately","Close the tab or browser: a website can’t scan your device","Give them remote access","Pay for the “fix”"],1,"The alarm is fake and the support line leads to people who want remote access and payment."],
+["Look at https://paypal.com.account-verify.help/login. What’s the real domain?",["paypal.com","account-verify.help","login","com.account"],1,"The real domain is the part right before the first slash. A famous name in front is just a disguise."],
+["A “courier” SMS says your parcel couldn’t be delivered and asks you to pay a 1.99 USD redelivery fee at a link. Why is this dangerous?",["The fee is too high","The tiny fee is bait to steal your card details","The courier is always right","It’s only dangerous on weekends"],1,"Track parcels only on the courier’s official site, with the tracking number."]
+];
+var n=2,pos,turn,busy,deck,die,cur,lastOk=false;
+var $=function(i){return document.getElementById(i)};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+function cellNum(r,c){var rb=9-r,b=rb*10;return rb%2==0?b+c+1:b+(9-c)+1}
+function build(){var h="";for(var r=0;r<10;r++)for(var c=0;c<10;c++){var k=cellNum(r,c),cls="c k"+((r*3+c)%5),ic="",t="";
+if(SN[k]){cls+=" s";ic="🐍";t="↓"+SN[k]}else if(LZ[k]){cls+=" l";ic="🪜";t="↑"+LZ[k]}
+h+='<div class="'+cls+'" id="c'+k+'"><b>'+k+'</b><span class="ic">'+ic+'</span><span class="t">'+t+'</span><span class="tk"></span></div>'}
+$("board").innerHTML=h+drawArt()}
+function drawArt(){var P=function(k){var b=Math.floor((k-1)/10),c=b%2==0?(k-1)%10:9-(k-1)%10;return[(c+.5)*10,(9.5-b)*10]};
+var s=`<svg viewBox='0 0 100 100' preserveAspectRatio='none'>`,f=function(v){return v.toFixed(1)};
+Object.keys(LZ).forEach(function(a){var A=P(+a),B=P(LZ[a]),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),nx=-dy/L*1.3,ny=dx/L*1.3,n=Math.max(2,Math.round(L/2.6));
+s+=`<g stroke='#111' stroke-linecap='round'><line stroke-width='.6' x1='${f(A[0]+nx)}' y1='${f(A[1]+ny)}' x2='${f(B[0]+nx)}' y2='${f(B[1]+ny)}'/><line stroke-width='.6' x1='${f(A[0]-nx)}' y1='${f(A[1]-ny)}' x2='${f(B[0]-nx)}' y2='${f(B[1]-ny)}'/>`;
+for(var i=0;i<=n;i++){var x=A[0]+dx*i/n,y=A[1]+dy*i/n;s+=`<line stroke-width='.5' x1='${f(x+nx)}' y1='${f(y+ny)}' x2='${f(x-nx)}' y2='${f(y-ny)}'/>`}
+s+='</g>'});
+var SC={17:['#8b5a2b','#e8c9a0'],54:['#2fa84f','#ffe14d'],62:['#7a3fb5','#e6c3ff'],64:['#8b5a2b','#e8c9a0'],87:['#f08c1d','#ffe14d'],93:['#7a3fb5','#e6c3ff'],95:['#2fa84f','#ffe14d'],98:['#e8c21a','#a0521d']};
+Object.keys(SN).forEach(function(k){var H=P(+k),T=P(SN[k]),dx=T[0]-H[0],dy=T[1]-H[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,w=Math.max(1.5,L/14),q=[];
+for(var i=0;i<=40;i++){var t=i/40,o=Math.sin(t*w*6.283)*3.2*Math.sin(Math.min(t*3,1)*1.5708);q.push([H[0]+dx*t+nx*o,H[1]+dy*t+ny*o])}
+var G=[[0,14,2.7],[13,28,2.1],[27,40,1.4]].map(function(g){return{d:'M'+q.slice(g[0],g[1]+1).map(function(p){return f(p[0])+' '+f(p[1])}).join('L'),w:g[2]}});
+var at=function(c,m,x,extra){G.forEach(function(g){s+=`<path d='${g.d}' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke='${c}' stroke-width='${f(g.w*m+x)}' ${extra||''}/>`})};
+at('#1a1030',1,.7);at(SC[k][0],1,0);at(SC[k][1],.4,0,`stroke-dasharray='.7 1.2' opacity='.9'`);
+var h=q[0],a=Math.atan2(h[1]-q[2][1],h[0]-q[2][0]),fx=Math.cos(a),fy=Math.sin(a),px=-fy,py=fx;
+s+=`<line x1='${f(h[0]+fx*2)}' y1='${f(h[1]+fy*2)}' x2='${f(h[0]+fx*3.6)}' y2='${f(h[1]+fy*3.6)}' stroke='#e11' stroke-width='.35'/><circle cx='${f(h[0])}' cy='${f(h[1])}' r='2.2' fill='${SC[k][0]}' stroke='#1a1030' stroke-width='.4'/>`;
+[1,-1].forEach(function(e){s+=`<circle cx='${f(h[0]+fx*.7+px*.9*e)}' cy='${f(h[1]+fy*.7+py*.9*e)}' r='.5' fill='#fff' stroke='#111' stroke-width='.15'/>`})});
+return s+'</svg>'}
+function render(){
+for(var k=1;k<=100;k++){$("c"+k).querySelector(".tk").innerHTML=""}
+for(var i=0;i<n;i++){if(pos[i]>0){$("c"+pos[i]).querySelector(".tk").innerHTML+='<i style="background:'+COL[i]+'"></i>'}}
+for(var j=0;j<2;j++){var e=$("p"+j);e.style.display=j<n?"block":"none";e.className="pl"+(j==turn?" on":"");
+e.innerHTML='<span class="dot" style="background:'+COL[j]+'"></span>'+NAMES[j]+": "+(pos[j]||"start")}}
+function reset(){n=+$("np").value;pos=[0,0];turn=0;busy=false;deck=[];$("win").style.display="none";$("qa").style.display="none";
+$("die").textContent="🎲";$("roll").disabled=false;$("msg").textContent=NAMES[0]+", roll the dice!";render()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+async function roll(){
+if(busy)return;busy=true;$("roll").disabled=true;$("qa").style.display="none";
+var d=$("die");d.classList.add("spin");
+for(var i=0;i<9;i++){d.textContent=FACE[Math.floor(Math.random()*6)];await sleep(75)}
+d.classList.remove("spin");die=1+Math.floor(Math.random()*6);d.textContent=FACE[die-1];
+$("msg").innerHTML="<b>"+NAMES[turn]+"</b> rolled a <b>"+die+"</b>. Answer correctly to go forward "+die+"; get it wrong and go back "+die+".";
+ask()}
+function ask(){
+if(!deck.length)deck=shuffle(Q.map(function(_,i){return i}));
+var q=Q[deck.pop()];cur=q;
+var o=shuffle(q[1].map(function(t,i){return{t:t,ok:i==q[2]}}));
+$("q").textContent=q[0];$("fb").textContent="";$("go").style.display="none";$("opts").innerHTML="";
+o.forEach(function(x){var b=document.createElement("button");b.className="o"+(q[4]?" u":"");b.textContent=x.t;b.dataset.ok=x.ok?1:0;
+b.onclick=function(){answer(b,x.ok)};$("opts").appendChild(b)});
+$("qa").style.display="block"}
+function answer(btn,ok){
+lastOk=ok;
+document.querySelectorAll(".o").forEach(function(b){b.disabled=true;if(b.dataset.ok=="1")b.classList.add("ok")});
+if(!ok)btn.classList.add("bad");
+$("fb").innerHTML=(ok?"✅ Correct! ":"❌ Not quite. ")+cur[3]+"<br><b>"+(ok?"Moving forward ":"Slipping back ")+die+".</b>";
+$("go").style.display="inline-block"}
+async function move(){
+$("go").style.display="none";
+var dir=lastOk?1:-1,p=pos[turn];
+for(var i=0;i<die;i++){var np=p+dir;if(np<0||np>100)break;p=np;pos[turn]=p;render();await sleep(150);if(p==100)break}
+var note="";
+if(lastOk&&p<100){if(SN[p]){note="🐍 Snake! "+p+" → "+SN[p];p=SN[p]}else if(LZ[p]){note="🪜 Ladder! "+p+" → "+LZ[p];p=LZ[p]}pos[turn]=p;render()}
+if(p==100){$("wt").textContent="🏆 "+NAMES[turn]+" wins!";$("win").style.display="flex";return}
+turn=(turn+1)%n;busy=false;$("roll").disabled=false;$("qa").style.display="none";$("die").textContent="🎲";
+$("msg").textContent=(note?note+". ":"")+NAMES[turn]+", your turn. Roll the dice!";render()}
+$("roll").onclick=roll;$("go").onclick=move;$("np").onchange=reset;
+build();reset();
+</script></body></html>
