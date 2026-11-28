@@ -502,3 +502,76 @@ body {
 .stir-token-field{margin-top:14px}
 .stir-token-field textarea{width:100%;background:var(--bg-input);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px;font:inherit}
 .stir-token-field small{display:block;color:var(--muted);margin-top:6px;line-height:1.4}
+
+
+/* Responsive layout refresh — align CallTrust with the ThreatScan experience.
+   Keep the existing component IDs and interaction hooks unchanged. */
+html { min-width: 320px; }
+body { width: 100%; overflow-x: hidden; line-height: 1.5; }
+.app-shell { width: 100%; min-width: 0; }
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.main-wrap, .content-grid, .left-col, .right-col { min-width: 0; }
+.content-grid { width: 100%; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; padding: 22px clamp(14px, 2.2vw, 28px); }
+.topbar { min-width: 0; flex-wrap: wrap; height: auto; min-height: 58px; padding: 10px clamp(14px, 2vw, 22px); }
+.topbar-search { min-width: 180px; }
+.panel { min-width: 0; box-shadow: 0 4px 16px rgba(15, 41, 74, .045); }
+.probe-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; }
+.field, .field input, .field select, .stir-token-field textarea { min-width: 0; max-width: 100%; }
+.dossier-metrics { grid-template-columns: minmax(180px, 220px) minmax(0, 1fr); }
+.details-grid strong { overflow-wrap: anywhere; }
+.trunk-list li { gap: 12px; }
+.trunk-list li strong { text-align: right; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .sidebar { width: 210px; }
+  .content-grid { grid-template-columns: minmax(0, 1fr); }
+  .right-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+
+@media (max-width: 760px) {
+  .app-shell { display: flex; flex-direction: column; }
+  .sidebar { position: static; width: 100%; height: auto; max-height: none; padding: 12px 14px; border-right: 0; border-bottom: 1px solid var(--border); }
+  .sidebar-brand { padding: 2px 4px 10px; }
+  .brand-logo-image { width: 44px; height: 44px; }
+  .nav-group-label { padding: 8px 4px 5px; }
+  .nav-list { display: flex; flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .nav-item { flex: 0 0 auto; min-height: 38px; padding: 8px 10px; }
+  .sidebar-footer { margin-top: 10px; padding: 9px 4px 0; }
+  .topbar { align-items: flex-start; gap: 10px; }
+  .telemetry-pill { white-space: normal; max-width: 100%; }
+  .topbar-search { order: 3; flex: 1 0 100%; max-width: none; min-width: 0; }
+  .topbar-right { margin-left: auto; }
+  .content-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 12px 28px; }
+  .left-col, .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .page-header { min-width: 0; }
+  .title-row h1 { font-size: clamp(1.2rem, 5vw, 1.45rem); }
+  .subtitle { line-height: 1.55; }
+  .panel { padding: 15px; border-radius: 12px; }
+  .probe-row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .btn-verify { width: 100%; min-height: 44px; }
+  .dossier-top { flex-wrap: wrap; }
+  .dossier-metrics { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .details-grid { overflow-wrap: anywhere; }
+  .report-action-box { align-items: stretch; }
+  .report-note-input { flex: 1 0 100%; min-width: 0; }
+  .btn-report { min-height: 40px; }
+  .trunk-list li, .ledger-list li { align-items: flex-start; flex-wrap: wrap; }
+}
+
+@media (max-width: 420px) {
+  .sidebar { padding-inline: 10px; }
+  .nav-item { font-size: .82rem; padding: 7px 8px; }
+  .badge-flagship { margin-left: 5px; }
+  .content-grid { padding-inline: 10px; }
+  .panel { padding: 13px; }
+  .panel-top { align-items: flex-start; flex-wrap: wrap; }
+  .demands-header { align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .demand-chip { max-width: 100%; white-space: normal; text-align: left; }
+  .confidence-readout { flex-wrap: wrap; }
+  .trunk-list li { flex-direction: column; gap: 4px; }
+  .trunk-list li strong { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
