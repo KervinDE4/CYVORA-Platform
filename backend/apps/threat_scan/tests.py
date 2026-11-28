@@ -36,6 +36,18 @@ class RiskClassificationTests(SimpleTestCase):
     def test_meaningful_message_and_url_signals_get_limited_bonus(self):
         self.assertEqual(combine_message_url_scores(35, 30), 37)
 
+    def test_signal_below_meaningful_threshold_gets_no_bonus(self):
+        self.assertEqual(combine_message_url_scores(24, 80), 80)
+
+    def test_minimum_meaningful_signals_get_one_point_bonus(self):
+        self.assertEqual(combine_message_url_scores(25, 25), 26)
+
+    def test_bonus_uses_weaker_signal(self):
+        self.assertEqual(combine_message_url_scores(90, 45), 48)
+
+    def test_corroboration_bonus_is_capped_at_five(self):
+        self.assertEqual(combine_message_url_scores(100, 100), 100)
+
 
 class ConfidenceScoringTests(SimpleTestCase):
     def test_single_low_severity_indicator_does_not_create_high_confidence(self):
