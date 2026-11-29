@@ -22,16 +22,20 @@ def verdict_from_score(score: int) -> str:
 def combine_message_url_scores(message_score: int, url_score: int) -> int:
     """Combine message and URL evidence without rewarding weak co-occurrence.
 
-    A modest corroboration bonus applies only when both evidence streams have
-    meaningful signal. This prevents two weak non-zero scores from crossing
-    the suspicious threshold simply because they appear in one message.
+    A small corroboration bonus applies only when both evidence streams have
+    meaningful signal. The bonus is one point per 15 points of the weaker
+    signal, capped at five points, to limit score inflation.
     """
     message = max(0, min(MAX_RISK_SCORE, int(message_score)))
     url = max(0, min(MAX_RISK_SCORE, int(url_score)))
     combined = max(message, url)
 
     if message >= 25 and url >= 25:
+<<<<<<< HEAD
         corroboration = min(12, min(message, url) // 6)
+=======
+        corroboration = min(5, min(message, url) // 15)
+>>>>>>> 0701dcb32a395057e111347eed9159a125bf22b0
         combined += corroboration
 
     return min(MAX_RISK_SCORE, combined)

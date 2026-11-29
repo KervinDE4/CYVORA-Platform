@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cyvora-platform",
+  "compatibility_date": "2026-11-29",
+  "assets": {
+    "directory": "./frontend"
+  },
+  "preview_urls": true,
+  "previews": {}
+}

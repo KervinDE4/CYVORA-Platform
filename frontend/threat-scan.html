@@ -14,7 +14,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0b1020">
+<<<<<<< HEAD
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+=======
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+>>>>>>> 0701dcb32a395057e111347eed9159a125bf22b0
   <meta name="apple-mobile-web-app-title" content="CYVORA">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="assets/icons/cyvora-icon.svg">
@@ -34,7 +39,7 @@
     </header>
 
     <nav class="module-nav" aria-label="Main navigation">
-      <a href="index.html">Command</a><a class="active" href="threat-scan.html" aria-current="page">Threat Scan</a><a href="call-trust.html">Call Trust</a><a href="secure-score.html">Secure Score</a><a href="academy.html">Academy</a><a href="report.html">Reports</a>
+      <a href="command.html">Command</a><a class="active" href="threat-scan.html" aria-current="page">ThreatScan</a><a href="call-trust.html">CallTrust</a><a href="academy.html">Academy</a><a href="report.html">Reports</a>
     </nav>
 
     <section class="card">
@@ -213,7 +218,7 @@ document.getElementById("btnSignOut")?.addEventListener("click", async () => {
             try {
               const res = await window.ThreatScanApi.escalateScan(scan.id);
               advisorEl.classList.remove("hidden");
-              advisorEl.innerHTML = `<p style="margin:0;"><strong>Escalated:</strong> Official scam report submitted (community reports updated: ${res.community_reports_updated}).</p>`;
+              advisorEl.innerHTML = `<p style="margin:0;"><strong>Report status:</strong> ${res.detail || "Your report was saved for review."}</p><p class="muted" style="margin:6px 0 0;">Reference: ${res.report_id || "Already recorded"} · Status: ${res.status || "submitted"}</p>`;
             } catch (err) {
               showError(err.message);
             }
@@ -297,9 +302,13 @@ document.getElementById("btnSignOut")?.addEventListener("click", async () => {
 <<<<<<< HEAD
   <script src="assets/js/pwa.js"></script>
   <script src="assets/js/app-shell.js"></script>
+<<<<<<< HEAD
 =======
   <script src="assets/js/chatbot-faq.js"></script>
   <script src="assets/js/chatbot.js"></script>
 >>>>>>> a4f1df9fd2e4f7619f9994425db69724549df670
+=======
+  <script src="assets/js/cyvora-assistant-loader.js"></script>
+>>>>>>> 0701dcb32a395057e111347eed9159a125bf22b0
 </body>
 </html>
