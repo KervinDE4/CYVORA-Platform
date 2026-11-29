@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101733">
+<title>CYVORA: Scam or Legit?</title>
+<style>
+:root{--bg1:#0e0a2b;--bg2:#2b0f63;--pink:#ff3d81;--cyan:#19e3ff;--sun:#ffc93c;--mint:#2dffb2;--text:#f4f1ff;--muted:#b9b1e6;
+ --glass:rgba(255,255,255,.09);--line:rgba(255,255,255,.18);--bubble:#fbfaff;--bt:#1a1540}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;color:var(--text);
+ font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0}
+.bg i{position:absolute;width:300px;height:300px;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 16s ease-in-out infinite alternate}
+.bg i:nth-child(1){background:var(--pink);top:-80px;left:-90px}
+.bg i:nth-child(2){background:var(--cyan);bottom:-100px;right:-110px;animation-delay:-6s}
+.bg i:nth-child(3){background:#7b3dff;top:40%;left:45%;width:240px;height:240px;animation-delay:-11s}
+@keyframes drift{to{transform:translate(50px,70px) scale(1.2)}}
+#fx{position:fixed;inset:0;z-index:5;pointer-events:none}
+.app{position:relative;z-index:1;max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+ padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+h1{letter-spacing:-.03em;line-height:1.05}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);min-height:28px}
+.top b{color:var(--text)}
+.bar{height:8px;background:var(--glass);border-radius:9px;margin:8px 0 20px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--sun),var(--cyan));border-radius:9px;transition:width .4s}
+.screen{flex:1;display:flex;flex-direction:column}
+.hide{display:none!important}
+.m1{width:150px;filter:drop-shadow(0 10px 24px rgba(25,227,255,.45));animation:bob 3s ease-in-out infinite}
+.m2{position:absolute;right:6px;top:-46px;width:62px;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.m2 svg{transition:transform .25s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.intro{justify-content:center;gap:18px}
+.intro h1{font-size:52px;font-weight:900}
+.intro h1 span,.intro h1 em{font-style:normal;background:linear-gradient(90deg,var(--pink),var(--sun));-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro h1 em{background-image:linear-gradient(90deg,var(--cyan),var(--mint))}
+.intro p{color:var(--muted)}
+.cta{background:linear-gradient(90deg,var(--pink),#ff8a3d);color:#fff;font-weight:800;padding:16px 20px;border-radius:16px;font-size:18px;width:100%;
+ box-shadow:0 10px 26px rgba(255,61,129,.45);transition:transform .15s}
+.cta:active{transform:scale(.97)}
+.cta.alt{background:var(--glass);border:1px solid var(--line);box-shadow:none}
+.note{font-size:13px;color:var(--muted)}
+.stage{position:relative;margin-top:30px}
+.card{--ch:var(--cyan);background:var(--bubble);color:var(--bt);border-radius:24px 24px 24px 6px;padding:22px 18px 20px;
+ box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.4) inset;touch-action:pan-y;user-select:none;position:relative;overflow:hidden;
+ transition:transform .25s,box-shadow .25s;border:3px solid transparent}
+.card[data-k="WhatsApp"]{--ch:#25d366}.card[data-k="Link"]{--ch:#b46bff}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--ch)}
+.card.drag{transition:none}
+.card.ok{border-color:var(--mint);box-shadow:0 0 34px rgba(45,255,178,.55)}
+.card.bad{border-color:var(--pink);box-shadow:0 0 34px rgba(255,61,129,.6)}
+.from{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#5d5690;margin-bottom:12px;font-weight:600}
+#kind{background:var(--ch);color:#101030;padding:2px 10px;border-radius:99px;font-weight:800}
+.msg{font-size:19px;line-height:1.45;word-break:break-word}
+.msg.url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px}
+mark{background:linear-gradient(transparent 30%,var(--sun) 30%);color:inherit;padding:0 2px;border-radius:3px;animation:pop .4s both}
+@keyframes pop{from{opacity:.2;transform:scale(.9)}to{opacity:1}}
+.scanline{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(transparent,rgba(25,227,255,.55),transparent);display:none}
+.card.scan .scanline{display:block;animation:sweep .7s linear}
+@keyframes sweep{to{top:110%}}
+.tag{position:absolute;top:18px;font-weight:900;font-size:22px;padding:2px 10px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none;background:#fff}
+.tag.l{right:14px;color:var(--pink);transform:rotate(8deg)}
+.tag.r{left:14px;color:#0aa77a;transform:rotate(-8deg)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.choices button{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 10px;border-radius:18px;font-weight:900;font-size:19px;transition:transform .15s}
+.choices button:active{transform:scale(.95)}
+.choices svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.choices .s{background:linear-gradient(135deg,var(--pink),#ff8a3d);color:#fff;box-shadow:0 8px 22px rgba(255,61,129,.45)}
+.choices .l{background:linear-gradient(135deg,var(--mint),var(--cyan));color:#03283a;box-shadow:0 8px 22px rgba(25,227,255,.4)}
+.choices button:disabled{opacity:.35;box-shadow:none;cursor:default}
+.hint{text-align:center;font-size:13px;color:var(--muted);margin-top:12px}
+.reveal{margin-top:18px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:16px;animation:up .3s}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.verdict{font-size:21px;font-weight:900;margin-bottom:6px}
+.verdict.good{color:var(--mint)}.verdict.wrong{color:var(--pink)}
+.gauge{text-align:center;margin:0 auto 10px;max-width:260px}
+.gauge svg{width:100%;overflow:visible}
+.gt,.gf{fill:none;stroke-width:14;stroke-linecap:round}
+.gt{stroke:rgba(255,255,255,.14)}
+.gf{stroke:url(#gg);stroke-dasharray:0 100;transition:stroke-dasharray 1s cubic-bezier(.2,.9,.2,1)}
+#gn{transform-origin:100px 100px;transform:rotate(-90deg);transition:transform 1s cubic-bezier(.2,.9,.2,1)}
+#gn line{stroke:#fff;stroke-width:4;stroke-linecap:round}#gn circle{fill:#fff}
+#rv{fill:#fff;font-size:24px;font-weight:900}
+.gl{font-size:13px;color:var(--muted);margin-top:-2px}
+.why{padding-left:0;list-style:none;display:grid;gap:9px;font-size:15px}
+.why li{padding-left:12px;border-left:4px solid var(--sun)}
+.why li b{background:var(--sun);color:#1a1540;border-radius:4px;padding:0 4px}
+.reveal .cta{margin-top:14px}
+.big{font-size:84px;font-weight:900;line-height:1;background:linear-gradient(90deg,var(--sun),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.rank{font-size:28px;font-weight:900;margin:6px 0}
+.result{gap:14px;justify-content:center}
+.hdr{display:flex;justify-content:flex-end;height:40px;margin-bottom:-4px}
+.mute{width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid var(--line);display:grid;place-items:center}
+.mute svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mute .off{display:none}.mute.is-off .on{display:none}.mute.is-off .off{display:inline}
+#daily{gap:12px}
+.dl-date{color:var(--sun);font-weight:700;font-size:14px}
+.dl-title{font-size:30px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.dl-card{touch-action:auto}
+.tipbox{background:var(--glass);border:1px solid var(--line);border-left:4px solid var(--mint);border-radius:14px;padding:12px 14px;font-size:15px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div><canvas id="fx"></canvas>
+<div class="app">
+  <div class="hdr"><button class="mute" id="mute" aria-label="Sound on or off" aria-pressed="false"><svg viewBox="0 0 24 24"><g class="on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></g><g class="off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></g></svg></button></div>
+
+  <section id="intro" class="screen intro">
+    <div id="m1" class="m1"></div>
+    <h1><span>Scam</span> or <em>Legit</em>?</h1>
+    <p>Ten messages and links, the kind scammers send in Eswatini, South Africa and around the world. Swipe left for <b style="color:var(--scam)">Scam</b>, right for <b style="color:var(--legit)">Legit</b>. After each answer, CYVORA ThreatScan shows the red flags it found.</p>
+    <button class="cta" id="start">Start the game</button>
+    <button class="cta alt" id="bDaily">Scam of the day</button>
+    <p class="note">All examples are simulated for education. No real accounts or numbers are used.</p>
+  </section>
+
+  <section id="play" class="screen hide">
+    <div class="top"><span>Message <b id="n">1</b> of 10</span><span>Score <b id="sc">0</b> · Streak <b id="st">0</b></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="stage"><div id="m2" class="m2"></div>
+      <div class="card" id="card" aria-live="polite">
+        <div class="scanline"></div>
+        <span class="tag l">SCAM</span><span class="tag r">LEGIT</span>
+        <div class="from"><span id="kind"></span><span id="from"></span></div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+    <div class="choices" id="choices">
+      <button class="s" id="bScam"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Scam</button>
+      <button class="l" id="bLegit"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Legit</button>
+    </div>
+    <p class="hint" id="hint">Drag the message or tap a button. Arrow keys work too.</p>
+    <div class="reveal hide" id="reveal"></div>
+  </section>
+
+  <section id="end" class="screen result hide">
+    <div class="big" id="final"></div>
+    <div class="rank" id="rank"></div>
+    <p id="rankMsg" class="note" style="font-size:16px"></p>
+    <button class="cta" id="share">Share my score</button>
+    <button class="cta alt" id="again">Play again</button>
+  </section>
+  <section id="daily" class="screen hide"><div id="dailyBody"></div></section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var DATA = [
+    {k:"SMS", from:"MTN-MoMo", scam:true, risk:94,
+     text:"Dear customer, your MoMo account will be BLOCKED today. Verify now: http://mtn-momo-verify.xyz/login and enter your PIN.",
+     flags:[
+      {t:"will be BLOCKED today", why:"False urgency. Scammers rush you so you don’t think."},
+      {t:"http://mtn-momo-verify.xyz/login", why:"Lookalike domain with a risky ending (.xyz) and no HTTPS. It is not your provider’s site."},
+      {t:"enter your PIN", why:"No genuine provider asks for your PIN by link or message."}]},
+    {k:"SMS", from:"FNB", scam:false, risk:8,
+     text:"You paid E250.00 to AIRTIME on 27 Nov. Not you? Call the number on the back of your card.",
+     note:["No link and no request for personal details.","It sends you to the number printed on your own card, not a number in the message.","It reports a past action instead of demanding a new one."]},
+    {k:"WhatsApp", from:"+268 7xxx xxxx (unknown)", scam:true, risk:88,
+     text:"Hi! You have been shortlisted for a job at a major retail group. Pay E500 registration fee via MoMo to secure your spot. Reply with your ID photo.",
+     flags:[
+      {t:"Pay E500 registration fee", why:"Real employers do not charge you to be hired."},
+      {t:"secure your spot", why:"Pressure to pay before you can check anything."},
+      {t:"Reply with your ID photo", why:"Your ID can be used for identity theft and SIM swaps."}]},
+    {k:"Link", from:"Shared in a group chat", scam:true, risk:91, url:true,
+     text:"https://login.fnb-secure-verify.com/eswatini",
+     flags:[
+      {t:"login.", why:"A friendly-looking start. Subdomains can say anything."},
+      {t:"fnb-secure-verify.com", why:"This is the real domain, and it belongs to nobody official. A bank’s own name would come right before the ending, with no extra words."}]},
+    {k:"SMS", from:"Your bank", scam:false, risk:12,
+     text:"Your OTP is 482913. It expires in 5 minutes. Never share this code with anyone, including our staff.",
+     note:["It only contains a code you asked for.","No link, and no request to call or reply.","It warns you not to share the code."]},
+    {k:"SMS", from:"Eswatini Mobile Promo", scam:true, risk:96,
+     text:"Congratulations! You won E50,000 in the Eswatini Mobile Mega Draw. To claim, send E200 processing fee to 7600 1234.",
+     flags:[
+      {t:"You won E50,000", why:"You can’t win a draw you never entered."},
+      {t:"send E200 processing fee", why:"Real prizes never ask you to pay first. That fee is the scam."}]},
+    {k:"WhatsApp", from:"Unknown number", scam:true, risk:85,
+     text:"Hi Mum, I dropped my phone and this is my new number. Please send E1,500 on MoMo urgently, I will explain later.",
+     flags:[
+      {t:"this is my new number", why:"Classic impersonation. Call the old number or ask a family member to confirm."},
+      {t:"send E1,500 on MoMo urgently", why:"Money plus urgency from a new number is the pattern."},
+      {t:"I will explain later", why:"They avoid questions only the real person could answer."}]},
+    {k:"Link", from:"Opened from a browser bookmark", scam:false, risk:10, url:true,
+     text:"https://accounts.google.com/signin",
+     note:["It uses HTTPS.","The real domain is google.com, and “accounts” is a subdomain Google controls.","Nothing extra is added before the ending, unlike fnb-secure-verify.com."]},
+    {k:"SMS", from:"Eswatini Mobile", scam:true, risk:79,
+     text:"Your KYC has expired. Update now or your line will be suspended: http://bit.ly/3xR-UpdateKYC",
+     flags:[
+      {t:"Update now or your line will be suspended", why:"Threat plus deadline."},
+      {t:"http://bit.ly/3xR-UpdateKYC", why:"A shortened link hides where you will land. Official updates are done in-store or in the official app."}]},
+    {k:"SMS", from:"Your bank", scam:true, risk:82,
+     text:"Unusual login detected. Call 7600 5555 immediately or your card will be cancelled.",
+     flags:[
+      {t:"Call 7600 5555 immediately", why:"A number from the message, not from your card. The caller will ask for your details."},
+      {t:"your card will be cancelled", why:"A threat designed to make you act first and think later."}]},
+    {k:"SMS", from:"EEC", scam:false, risk:14,
+     text:"Your electricity purchase of E100.00 was successful. Token: 1234 5678 9012 3456 7890.",
+     note:["It confirms something you just did.","It asks for nothing: no link, no call, no payment.","The token is just the thing you bought."]},
+    {k:"SMS", from:"SARS", scam:true, risk:92,
+     text:"SARS: You are eligible for a tax refund of R4,820.50. Claim within 24 hours: http://sars-efiling-refund.co/claim",
+     flags:[
+      {t:"eligible for a tax refund of R4,820.50", why:"Refunds don’t arrive by surprise SMS. Check only on the official tax authority site or app."},
+      {t:"Claim within 24 hours", why:"A deadline meant to stop you checking."},
+      {t:"http://sars-efiling-refund.co/claim", why:"Not an official government domain. South African government sites end in .gov.za."}]},
+    {k:"SMS", from:"SASSA", scam:true, risk:93,
+     text:"SASSA: Your SRD grant is on hold. Confirm your ID and banking PIN at http://sassa-srd-help.top to release payment.",
+     flags:[
+      {t:"Your SRD grant is on hold", why:"Fear of losing money is the hook."},
+      {t:"Confirm your ID and banking PIN", why:"No agency asks for your banking PIN. With your ID, a criminal can take over your accounts."},
+      {t:"http://sassa-srd-help.top", why:"A random .top website, not a .gov.za government address."}]},
+    {k:"SMS", from:"Eskom", scam:true, risk:87,
+     text:"Eskom: Your account is overdue. Power will be disconnected in 2 hours. Pay now: http://eskom-pay-now.net",
+     flags:[
+      {t:"Power will be disconnected in 2 hours", why:"Real notices give proper notice, not a two-hour countdown."},
+      {t:"http://eskom-pay-now.net", why:"A payment site you have never used. Pay through your usual app, vendor or the official website."}]},
+    {k:"SMS", from:"Courier", scam:false, risk:11,
+     text:"Your parcel 8821 was delivered to the front gate at 14:32. No action needed.",
+     note:["It tells you about something that already happened.","No payment, link or login is requested.","If unsure, you can check in the courier’s own app."]},
+    {k:"Email", from:"Streaming service", scam:true, risk:90,
+     text:"Netflix: Your payment was declined. Update billing within 24 hours or your account will be closed: http://netflix-billing-update.support/login",
+     flags:[
+      {t:"within 24 hours or your account will be closed", why:"A threat with a deadline."},
+      {t:"http://netflix-billing-update.support/login", why:"The real domain is netflix-billing-update.support, which is not the company’s own site. Open the app yourself instead."}]},
+    {k:"SMS", from:"DHL", scam:true, risk:86,
+     text:"DHL: Your package couldn’t be delivered. Pay a 1.99 USD redelivery fee: http://dhl-redelivery-fee.top",
+     flags:[
+      {t:"Pay a 1.99 USD redelivery fee", why:"A tiny fee is bait. The real goal is your card details."},
+      {t:"http://dhl-redelivery-fee.top", why:"Not the courier’s own website. Use the tracking number on the official site."}]},
+    {k:"WhatsApp", from:"Unknown number", scam:true, risk:89,
+     text:"Hey, sorry, wrong number? You seem really kind though. I made 3,000 USD this week trading crypto and could show you the platform.",
+     flags:[
+      {t:"wrong number?", why:"A friendly opener designed to start a long chat."},
+      {t:"made 3,000 USD this week trading crypto", why:"Fake winnings build trust and greed."},
+      {t:"show you the platform", why:"The platform is fake. Deposits disappear."}]},
+    {k:"Pop-up", from:"Browser window", scam:true, risk:95,
+     text:"WARNING: Your device is infected with 3 viruses! Call Microsoft Support on +1 800 555 0199 now. Do not close this page.",
+     flags:[
+      {t:"infected with 3 viruses", why:"A website can’t scan your device. The alarm is fake."},
+      {t:"Call Microsoft Support on +1 800 555 0199 now", why:"The ‘support’ line leads to people who ask for remote access and payment."},
+      {t:"Do not close this page", why:"A trap. Close the tab or the browser."}]},
+    {k:"Link", from:"Sent in an email", scam:true, risk:93, url:true,
+     text:"https://paypal.com.account-verify.help/login",
+     flags:[
+      {t:"paypal.com.", why:"A trick: a famous name placed at the front as a subdomain."},
+      {t:"account-verify.help", why:"This is the real domain, because it sits right before the first slash. It has nothing to do with PayPal."}]},
+    {k:"Email", from:"Sent right after you tapped “Forgot password”", scam:false, risk:18,
+     text:"We received a request to reset your password. If this wasn’t you, ignore this message and nothing will change.",
+     note:["You expected it, because you just asked for it.","It doesn’t rush or threaten you.","Ignoring it is safe: nothing changes unless you act."]},
+    {k:"Link", from:"Typed into the browser", scam:false, risk:7, url:true,
+     text:"https://www.sars.gov.za/",
+     note:["HTTPS and a government domain ending in .gov.za.","The name before the ending is sars, with nothing extra added.","Compare it with sars-efiling-refund.co, which is not the real site."]},
+    {k:"App", from:"Ride app", scam:false, risk:9,
+     text:"Your driver Thabo is arriving in 2 minutes. White Toyota, plate CA 123 456. Check the plate before you get in.",
+     note:["It matches a ride you just requested.","No link, payment or personal details are requested.","It even tells you how to verify the driver."]},
+    {k:"SMS", from:"Clinic reminder", scam:false, risk:10,
+     text:"Reminder: your dentist appointment is tomorrow at 09:30. To change it, call the number on your booking card.",
+     note:["You made the booking, so you expected it.","No money or personal details are requested.","It points you to a number you already have."]}
+  ];
+
+  var $ = function(id){return document.getElementById(id)};
+  var card=$("card"), order=[], i=0, score=0, streak=0, locked=false, correctCount=0;
+
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function shuffle(a){for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1));var t=a[j];a[j]=a[r];a[r]=t}return a}
+  function show(id){["intro","play","end","daily"].forEach(function(s){$(s).classList.toggle("hide",s!==id)})}
+  function vibrate(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+  function mascot(m){
+    var eyes = m==="h" ? '<path d="M33 46q5-8 10 0M57 46q5-8 10 0" class="e"/>' : '<circle cx="38" cy="46" r="4.5" fill="#101030"/><circle cx="62" cy="46" r="4.5" fill="#101030"/>';
+    var brow = m==="s" ? '<path d="M31 37l12 4M69 37l-12 4" class="e"/>' : "";
+    var mouth = m==="h" ? '<path d="M38 60q12 14 24 0" class="e"/>' : m==="s" ? '<path d="M39 68q11-11 22 0" class="e"/>' : '<path d="M41 63h18" class="e"/>';
+    return '<svg viewBox="0 0 100 104"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19e3ff"/><stop offset="1" stop-color="#8a4dff"/></linearGradient></defs>'+
+      '<path d="M50 4L90 17V50C90 76 72 92 50 100 28 92 10 76 10 50V17Z" fill="url(#mg)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>'+
+      '<style>.e{fill:none;stroke:#101030;stroke-width:4.5;stroke-linecap:round}</style>'+eyes+brow+mouth+'</svg>';
+  }
+  function mood(m){ $("m2").innerHTML=mascot(m); }
+  function confetti(n){
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var c=$("fx"),x=c.getContext("2d"),COL=["#ff3d81","#19e3ff","#ffc93c","#2dffb2","#b46bff"],ps=[],f=0;
+    c.width=innerWidth; c.height=innerHeight;
+    for(var k=0;k<n;k++) ps.push({x:c.width/2,y:c.height*.4,vx:(Math.random()-.5)*12,vy:-Math.random()*11-3,s:5+Math.random()*6,r:Math.random()*6,col:COL[k%5]});
+    (function t(){
+      x.clearRect(0,0,c.width,c.height);
+      ps.forEach(function(p){p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+      if(++f<110) requestAnimationFrame(t); else x.clearRect(0,0,c.width,c.height);
+    })();
+  }
+  $("m1").innerHTML=mascot("h");
+
+  /* ---------- sound (synthesised, no audio files) ---------- */
+  var AC=null, muted=false;
+  try{muted=localStorage.getItem("cyv_mute")==="1"}catch(e){}
+  function tone(f,t0,d,type,vol,f2){
+    var n=AC.currentTime+t0, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||"sine"; o.frequency.setValueAtTime(f,n);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,n+d);
+    g.gain.setValueAtTime(.0001,n); g.gain.exponentialRampToValueAtTime(vol||.15,n+.015); g.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n+d+.03);
+  }
+  function sfx(name){
+    if(muted) return;
+    try{
+      if(!AC){var C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C()}
+      if(AC.state==="suspended") AC.resume();
+      var S={
+        tap:function(){tone(520,0,.06,"triangle",.07)},
+        scan:function(){tone(300,0,.65,"sawtooth",.04,1500)},
+        good:function(){tone(660,0,.12,"triangle",.16);tone(880,.1,.12,"triangle",.16);tone(1320,.2,.24,"triangle",.14)},
+        bad:function(){tone(230,0,.18,"square",.09);tone(150,.16,.32,"square",.09)},
+        streak:function(){[523,659,784,1047].forEach(function(f,k){tone(f,k*.08,.16,"triangle",.14)})},
+        win:function(){[523,659,784,1047,1319].forEach(function(f,k){tone(f,k*.11,.22,"triangle",.15)})},
+        end:function(){tone(392,0,.2,"triangle",.13);tone(330,.18,.3,"triangle",.13)},
+        chime:function(){tone(880,0,.3,"sine",.12);tone(1175,.14,.4,"sine",.1)}
+      };
+      if(S[name]) S[name]();
+    }catch(e){}
+  }
+  function paintMute(){$("mute").classList.toggle("is-off",muted);$("mute").setAttribute("aria-pressed",muted?"true":"false")}
+  $("mute").onclick=function(){muted=!muted;try{localStorage.setItem("cyv_mute",muted?"1":"0")}catch(e){} paintMute(); if(!muted) sfx("tap")};
+  paintMute();
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("button");
+    if(b&&b.id!=="mute"&&!b.closest(".choices")) sfx("tap");
+  });
+
+  /* ---------- scam of the day ---------- */
+  var SCAMS=DATA.filter(function(x){return x.scam});
+  var INFO=[
+    {t:"The “account blocked” PIN trap",tip:"Providers never ask for your PIN. Open the official app or dial the official code yourself."},
+    {t:"The job-fee scam",tip:"A real job never costs money. Check the company on its official page and never send an ID photo to a stranger."},
+    {t:"The lookalike bank link",tip:"Read the domain right before the ending. Type the bank’s address yourself or use its app."},
+    {t:"The prize you never entered",tip:"If you must pay to receive a prize, it is a scam. Delete the message and block the sender."},
+    {t:"“Hi Mum, new number”",tip:"Call the old number or ask another relative before sending money. A family code word helps."},
+    {t:"The KYC deadline link",tip:"Don’t tap shortened links in messages. Do updates in-store or in the official app."},
+    {t:"The fake fraud-alert call",tip:"Hang up and call the number printed on your card. Banks don’t cancel cards through threats."},
+    {t:"The surprise tax refund",tip:"Tax authorities don’t send refunds by SMS link. Log in on the official website or app yourself."},
+    {t:"The grant “on hold” message",tip:"No agency asks for your banking PIN. Use only the official government channels."},
+    {t:"The two-hour power cut threat",tip:"Real utilities give proper notice. Pay through the app or vendor you already use."},
+    {t:"The declined-payment email",tip:"Open the service’s app or type its address yourself. Never fix billing from a message link."},
+    {t:"The redelivery fee",tip:"Small fees steal card details. Track parcels only on the courier’s official site."},
+    {t:"The “wrong number” investment chat",tip:"Strangers who offer crypto profits want your deposit. Stop replying and block them."},
+    {t:"The fake virus pop-up",tip:"Close the tab. Real warnings never come with a phone number to call."},
+    {t:"The famous name in the wrong place",tip:"Read the domain just before the first slash. Anything extra before it is a disguise."}
+  ];
+  function fmt(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function dayNum(){var d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+  function dayStreak(){
+    var n=1;
+    try{
+      var r=JSON.parse(localStorage.getItem("cyv_daily")||"{}"), t=fmt(new Date());
+      if(r.last!==t){var y=new Date();y.setDate(y.getDate()-1);r.streak=(r.last===fmt(y))?(r.streak||0)+1:1;r.last=t;localStorage.setItem("cyv_daily",JSON.stringify(r))}
+      n=r.streak||1;
+    }catch(e){}
+    return n;
+  }
+  function openDaily(){
+    var k=dayNum()%SCAMS.length, d=SCAMS[k], inf=INFO[k], h=esc(d.text), days=dayStreak();
+    d.flags.forEach(function(f){var q=esc(f.t);h=h.replace(q,"<mark>"+q+"</mark>")});
+    var date=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+    $("dailyBody").innerHTML=
+      '<div class="dl-date">Scam of the day · '+esc(date)+'</div>'+
+      '<h2 class="dl-title">'+esc(inf.t)+'</h2>'+
+      '<div class="card dl-card" data-k="'+esc(d.k)+'"><div class="from"><span id="dk">'+esc(d.k)+'</span><span>'+esc(d.from)+'</span></div><div class="msg'+(d.url?" url":"")+'">'+h+'</div></div>'+
+      '<ul class="why">'+d.flags.map(function(f){return "<li><b>"+esc(f.t)+"</b><br>"+esc(f.why)+"</li>"}).join("")+'</ul>'+
+      '<div class="tipbox"><b>Protect yourself</b><br>'+esc(inf.tip)+'</div>'+
+      '<div class="note">Days in a row: '+days+'. A new scam appears each day.</div>'+
+      '<button class="cta" id="dPlay">Play the full game</button>'+
+      '<button class="cta alt" id="dShare">Share today’s scam</button>'+
+      '<button class="cta alt" id="dBack">Back</button>';
+    $("dPlay").onclick=start; $("dBack").onclick=function(){show("intro")};
+    $("dShare").onclick=function(){
+      var text="CYVORA scam of the day: "+inf.t+". "+inf.tip;
+      if(navigator.share){navigator.share({title:"CYVORA",text:text}).catch(function(){})}
+      else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){$("dShare").textContent="Copied. Paste it anywhere."}).catch(function(){})}
+    };
+    show("daily"); window.scrollTo(0,0); sfx("chime");
+  }
+  $("bDaily").onclick=openDaily;
+
+  function start(){
+    order=shuffle(shuffle(DATA.filter(function(x){return x.scam})).slice(0,6).concat(shuffle(DATA.filter(function(x){return !x.scam})).slice(0,4))); i=0; score=0; streak=0; correctCount=0;
+    show("play"); load();
+  }
+
+  function load(){
+    var d=order[i]; locked=false;
+    $("n").textContent=i+1; $("sc").textContent=score; $("st").textContent=streak;
+    $("prog").style.width=(i/order.length*100)+"%";
+    $("kind").textContent=d.k; $("from").textContent=d.from;
+    var m=$("msg"); m.className="msg"+(d.url?" url":""); m.innerHTML=esc(d.text);
+    card.className="card"; card.style.transform=""; card.dataset.k=d.k; mood("n");
+    $("reveal").classList.add("hide"); $("reveal").innerHTML="";
+    $("choices").classList.remove("hide"); $("hint").classList.remove("hide");
+    $("bScam").disabled=false; $("bLegit").disabled=false;
+  }
+
+  function answer(choice){
+    if(locked) return; locked=true;
+    var d=order[i], ok=(choice==="scam")===d.scam;
+    if(ok){score++;streak++;correctCount++;vibrate(25)}else{streak=0;vibrate([60,40,60])}
+    $("sc").textContent=score; $("st").textContent=streak;
+    $("bScam").disabled=true; $("bLegit").disabled=true;
+    card.style.transform="";
+    mood(ok?"h":"s"); sfx("scan"); if(ok&&streak%3===0){confetti(60);setTimeout(function(){sfx("streak")},450)} card.classList.add("scan");
+    setTimeout(function(){
+      card.classList.remove("scan"); card.classList.add(ok?"ok":"bad"); sfx(ok?"good":"bad");
+      var h=esc(d.text);
+      if(d.flags) d.flags.forEach(function(f){var p=esc(f.t); h=h.replace(p,"<mark>"+p+"</mark>")});
+      $("msg").innerHTML=h;
+      renderReveal(d,ok);
+    },700);
+  }
+
+  function renderReveal(d,ok){
+    var items = d.scam
+      ? d.flags.map(function(f){return "<li><b>"+esc(f.t)+"</b><br>"+esc(f.why)+"</li>"}).join("")
+      : d.note.map(function(n){return "<li>"+esc(n)+"</li>"}).join("");
+    var last = i===order.length-1;
+    var head = (ok?"Correct. ":"Not this time. ")+(d.scam?"This was a scam.":"This one was legit.");
+    $("reveal").innerHTML =
+      '<div class="verdict '+(ok?"good":"wrong")+'">'+head+'</div>'+
+      '<div class="gauge"><svg viewBox="0 0 200 135"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#2dffb2"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff3d81"/></linearGradient></defs>'+
+      '<path class="gt" d="M20 100A80 80 0 0 1 180 100" pathLength="100"/><path class="gf" id="gf" d="M20 100A80 80 0 0 1 180 100" pathLength="100"/>'+
+      '<g id="gn"><line x1="100" y1="100" x2="100" y2="36"/><circle cx="100" cy="100" r="8"/></g><text id="rv" x="100" y="130" text-anchor="middle">0</text></svg><div class="gl">ThreatScan risk out of 100</div></div>'+
+      '<div class="note" style="margin-bottom:8px">'+(d.scam?"Red flags found:":"Why it is safe:")+'</div>'+
+      '<ul class="why">'+items+'</ul>'+
+      '<button class="cta" id="next">'+(last?"See my result":"Next message")+'</button>';
+    $("choices").classList.add("hide"); $("hint").classList.add("hide");
+    $("reveal").classList.remove("hide");
+    // animate meter
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      $("gf").style.strokeDasharray=d.risk+" 100"; $("gn").style.transform="rotate("+(d.risk*1.8-90)+"deg)";
+      var t0=performance.now();
+      (function tick(t){var p=Math.min((t-t0)/1000,1);$("rv").textContent=Math.round(d.risk*p);if(p<1)requestAnimationFrame(tick)})(t0);
+    })});
+    $("next").onclick=function(){ if(last) finish(); else {i++;load();window.scrollTo(0,0)} };
+    $("next").focus({preventScroll:true});
+  }
+
+  function finish(){
+    $("prog").style.width="100%";
+    var s=score, r, msg;
+    if(s>=9){r="Scam Slayer";msg="Scammers would struggle to fool you. Teach a family member what you spotted."}
+    else if(s>=7){r="Phish Spotter";msg="Sharp eyes. Review the ones you missed, since scammers rely on those habits."}
+    else if(s>=5){r="Getting Sharp";msg="Good start. Watch for urgency, payment requests and lookalike links."}
+    else {r="Stay Alert";msg="Many people are caught the same way. Try again and read the red flags closely."}
+    $("final").textContent=s+"/"+order.length; $("rank").textContent=r; $("rankMsg").textContent=msg;
+    show("end"); sfx(s>=7?"win":"end"); if(s>=7)confetti(140);
+  }
+
+  function shareScore(){
+    var text="I scored "+score+"/"+order.length+" on CYVORA Scam or Legit. Can you beat me?";
+    if(navigator.share){navigator.share({title:"CYVORA",text:text}).catch(function(){})}
+    else if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){$("share").textContent="Copied. Paste it anywhere."}).catch(function(){})}
+  }
+
+  // swipe
+  var sx=0, dx=0, dragging=false;
+  card.addEventListener("pointerdown",function(e){
+    if(locked) return; dragging=true; sx=e.clientX; dx=0; card.classList.add("drag");
+    try{card.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging) return; dx=e.clientX-sx;
+    card.style.transform="translateX("+dx+"px) rotate("+(dx/18)+"deg)";
+    var o=Math.min(Math.abs(dx)/90,1);
+    card.querySelector(".tag.l").style.opacity=dx<0?o:0;
+    card.querySelector(".tag.r").style.opacity=dx>0?o:0;
+  });
+  function endDrag(){
+    if(!dragging) return; dragging=false; card.classList.remove("drag");
+    card.querySelector(".tag.l").style.opacity=0; card.querySelector(".tag.r").style.opacity=0;
+    if(Math.abs(dx)>90) answer(dx<0?"scam":"legit"); else card.style.transform="";
+  }
+  card.addEventListener("pointerup",endDrag);
+  card.addEventListener("pointercancel",endDrag);
+
+  $("start").onclick=start; $("again").onclick=start; $("share").onclick=shareScore;
+  $("bScam").onclick=function(){answer("scam")}; $("bLegit").onclick=function(){answer("legit")};
+  document.addEventListener("keydown",function(e){
+    if($("play").classList.contains("hide")) return;
+    if(e.key==="ArrowLeft") answer("scam"); else if(e.key==="ArrowRight") answer("legit");
+  });
+})();
+</script>
+</body>
+</html>
