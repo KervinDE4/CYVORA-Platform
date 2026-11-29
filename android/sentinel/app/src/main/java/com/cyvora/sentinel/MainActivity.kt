@@ -19,7 +19,8 @@ class MainActivity : Activity() {
   }
   val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48,64,48,48) }
   layout.addView(TextView(this).apply { text = "CYVORA SENTINEL"; textSize = 26f })
-  layout.addView(TextView(this).apply { text = "Personal SMS threat protection"; textSize = 16f; setPadding(0,12,0,32) })
+  layout.addView(TextView(this).apply { text = "Personal SMS threat protection"; textSize = 16f; setPadding(0,12,0,16) })
+  layout.addView(TextView(this).apply { text = "With your permission, Sentinel reads the visible notification previews from supported SMS apps and checks them on this device. Message content is not uploaded in this prototype. Notification access can expose other app notifications to this service, so only enable it if you understand and accept this monitoring."; textSize = 14f; setPadding(0,0,0,24) })
   status = TextView(this).apply { textSize = 16f }
   layout.addView(status)
   layout.addView(Button(this).apply { text = "Enable SMS notification monitoring"; setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } })
