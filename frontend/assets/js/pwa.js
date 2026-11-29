@@ -1,169 +1,88 @@
 (() => {
-  const isStandalone = () =>
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.matchMedia("(display-mode: fullscreen)").matches ||
-    window.navigator.standalone === true;
+  "use strict";
 
-  let installPrompt = null;
-  let installButton = null;
+  if (!("serviceWorker" in navigator)) return;
 
-  function showHelp() {
-    let panel = document.getElementById("cyvoraInstallHelp");
-    if (panel) {
-      panel.hidden = false;
-      return;
-    }
+  let refreshing = false;
+  let registrationRef = null;
 
-    panel = document.createElement("section");
-    panel.id = "cyvoraInstallHelp";
-    panel.setAttribute("role", "dialog");
-    panel.setAttribute("aria-modal", "true");
-    panel.setAttribute("aria-labelledby", "cyvoraInstallTitle");
-    Object.assign(panel.style, {
-      position: "fixed",
-      inset: "0",
-      zIndex: "10000",
-      background: "rgba(5, 10, 25, .78)",
-      display: "grid",
-      placeItems: "center",
-      padding: "18px",
-      boxSizing: "border-box"
+  function showUpdateNotice(registration) {
+    if (document.getElementById("cyvora-update-notice")) return;
+
+    const notice = document.createElement("aside");
+    notice.id = "cyvora-update-notice";
+    notice.setAttribute("role", "status");
+    notice.style.cssText = [
+      "position:fixed","z-index:99999","left:16px","right:16px","bottom:16px",
+      "max-width:560px","margin:0 auto","padding:15px 16px",
+      "display:flex","gap:14px","align-items:center","justify-content:space-between",
+      "flex-wrap:wrap","background:#0A192F","color:#fff","border:1px solid #315477",
+      "border-radius:12px","box-shadow:0 12px 35px rgba(0,0,0,.24)",
+      "font:14px/1.45 system-ui,sans-serif"
+    ].join(";");
+
+    const message = document.createElement("span");
+    message.textContent = "A new version of CYVORA is available. Update now to get the latest modules and fixes.";
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Update now";
+    button.style.cssText = "border:0;border-radius:8px;padding:10px 14px;background:#20B8C7;color:#062033;font-weight:700;cursor:pointer";
+    button.addEventListener("click", () => {
+      button.disabled = true;
+      button.textContent = "Updating…";
+      const waitingWorker = registration.waiting;
+      if (waitingWorker) waitingWorker.postMessage({ type: "CYVORA_SKIP_WAITING" });
     });
 
-    const card = document.createElement("div");
-    Object.assign(card.style, {
-      width: "min(100%, 440px)",
-      background: "#ffffff",
-      color: "#14213d",
-      borderRadius: "18px",
-      padding: "24px",
-      boxSizing: "border-box",
-      font: "16px/1.5 system-ui, sans-serif",
-      boxShadow: "0 16px 50px rgba(0,0,0,.35)"
-    });
-
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const android = /android/i.test(navigator.userAgent);
-    const heading = document.createElement("h2");
-    heading.id = "cyvoraInstallTitle";
-    heading.textContent = "Put CYVORA on your phone";
-    heading.style.margin = "0 0 12px";
-
-    const intro = document.createElement("p");
-    intro.textContent = "Add CYVORA to your home screen so you can open it like an app.";
-    const steps = document.createElement("ol");
-    steps.style.paddingLeft = "24px";
-
-    const instructions = ios
-      ? ["Open this website in Safari (not inside another app).", "Tap the Share button (the square with an arrow).", "Choose “Add to Home Screen”.", "Tap “Add” at the top."]
-      : android
-        ? ["Open this website in Google Chrome.", "Tap the three dots ⋮ at the top or bottom.", "Choose “Install app” or “Add to Home screen”.", "Tap “Install” or “Add” to finish."]
-        : ["Open this website in Chrome or Edge.", "Look for the install icon near the address bar, or open the browser menu.", "Choose “Install CYVORA” or “Install this site as an app”."];
-    instructions.forEach((instruction) => {
-      const item = document.createElement("li");
-      item.textContent = instruction;
-      item.style.margin = "8px 0";
-      steps.appendChild(item);
-    });
-
-    const note = document.createElement("p");
-    note.textContent = ios
-      ? "Tip: On iPhone and iPad, installation is done through Safari's Share menu."
-      : "If you do not see an install option, update your browser and open this page directly in Chrome.";
-    note.style.fontSize = "14px";
-    note.style.color = "#475569";
-
-    const close = document.createElement("button");
-    close.type = "button";
-    close.textContent = "Got it";
-    Object.assign(close.style, {
-      width: "100%",
-      padding: "14px",
-      border: "0",
-      borderRadius: "10px",
-      background: "#1d4ed8",
-      color: "#fff",
-      font: "700 16px system-ui, sans-serif",
-      cursor: "pointer"
-    });
-    close.addEventListener("click", () => panel.remove());
-
-    card.append(heading, intro, steps, note, close);
-    panel.appendChild(card);
-    panel.addEventListener("click", (event) => {
-      if (event.target === panel) panel.remove();
-    });
-    document.body.appendChild(panel);
-    close.focus();
+    notice.append(message, button);
+    document.body.appendChild(notice);
   }
 
-  function createButton() {
-    if (isStandalone() || document.getElementById("cyvoraInstallButton")) return;
-    installButton = document.createElement("button");
-    installButton.id = "cyvoraInstallButton";
-    installButton.type = "button";
-    installButton.textContent = "＋ Install CYVORA";
-    installButton.setAttribute("aria-label", "Install CYVORA on this device");
-    Object.assign(installButton.style, {
-      position: "fixed",
-      right: "16px",
-      bottom: "16px",
-      zIndex: "9998",
-      padding: "14px 18px",
-      border: "0",
-      borderRadius: "999px",
-      background: "#2563eb",
-      color: "#ffffff",
-      font: "700 16px system-ui, sans-serif",
-      boxShadow: "0 5px 20px rgba(0,0,0,.3)",
-      cursor: "pointer"
-    });
+  async function checkForUpdate(registration) {
+    try { await registration.update(); }
+    catch (error) { console.info("CYVORA update check deferred:", error); }
+  }
 
-    installButton.addEventListener("click", async () => {
-      if (!installPrompt) {
-        showHelp();
-        return;
+  window.addEventListener("load", async () => {
+    try {
+      registrationRef = await navigator.serviceWorker.register("./service-worker.js", {
+        updateViaCache: "none"
+      });
+
+      if (registrationRef.waiting && navigator.serviceWorker.controller) {
+        showUpdateNotice(registrationRef);
       }
-      installPrompt.prompt();
-      const choice = await installPrompt.userChoice;
-      installPrompt = null;
-      if (choice && choice.outcome === "accepted") installButton?.remove();
-      else showHelp();
-    });
 
-    document.body.appendChild(installButton);
-  }
+      registrationRef.addEventListener("updatefound", () => {
+        const installing = registrationRef.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", () => {
+          if (
+            installing.state === "installed" &&
+            navigator.serviceWorker.controller &&
+            registrationRef.waiting
+          ) showUpdateNotice(registrationRef);
+        });
+      });
 
-  function updateInstallState() {
-    if (isStandalone()) {
-      installButton?.remove();
-      document.getElementById("cyvoraInstallHelp")?.remove();
-    } else {
-      createButton();
+      await checkForUpdate(registrationRef);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && registrationRef) {
+          checkForUpdate(registrationRef);
+        }
+      });
+      window.addEventListener("online", () => {
+        if (registrationRef) checkForUpdate(registrationRef);
+      });
+    } catch (error) {
+      console.error("CYVORA service worker registration failed:", error);
     }
-  }
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .catch((error) => console.error("CYVORA service worker registration failed:", error));
-    });
-  }
-
-  window.addEventListener("beforeinstallprompt", (event) => {
-    event.preventDefault();
-    installPrompt = event;
-    updateInstallState();
   });
 
-  window.addEventListener("appinstalled", () => {
-    installPrompt = null;
-    installButton?.remove();
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
   });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", updateInstallState, { once: true });
-  } else {
-    updateInstallState();
-  }
 })();

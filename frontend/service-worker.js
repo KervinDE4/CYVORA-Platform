@@ -1,4 +1,4 @@
-const CACHE_NAME = "cyvora-shell-v1";
+const CACHE_NAME = "cyvora-shell-v2";
 const OFFLINE_URL = "./offline.html";
 const PRECACHE_URLS = [
   OFFLINE_URL,
@@ -11,8 +11,11 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "CYVORA_SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -36,13 +39,17 @@ self.addEventListener("fetch", (event) => {
     url.origin !== self.location.origin ||
     url.pathname.includes("/api/") ||
     request.headers.has("authorization")
-  ) {
-    return;
-  }
+  ) return;
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
+      fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => {
         const cachedPage = await caches.match(request);
         return cachedPage || caches.match(OFFLINE_URL);
       })
@@ -52,15 +59,16 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.includes("/assets/") || url.pathname.endsWith(".webmanifest")) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request).then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        });
-        return cached || network;
+      fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return Response.error();
       })
     );
   }

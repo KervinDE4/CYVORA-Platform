@@ -20,4 +20,5 @@ body{min-height:100vh;display:grid;place-items:center;background:#fff;color:#082
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/js/config.js"></script><script src="assets/js/auth.js"></script>
 <script>
 (async function(){try{await new Promise(r=>setTimeout(r,2300));const token=await window.CyvoraAuth.getBearerToken();location.replace(token?"threat-scan.html":"login.html");}catch(e){location.replace("login.html");}})();
-</script></body></html>
+</script>  <script src="assets/js/cyvora-assistant-loader.js"></script>
+</body></html>
