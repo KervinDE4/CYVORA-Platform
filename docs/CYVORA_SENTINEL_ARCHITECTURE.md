@@ -34,3 +34,8 @@ D. Later: share-to-CYVORA from WhatsApp, email integration through supported API
 - OTP-only messages are not flagged merely because they contain a code.
 - Revoking notification access stops monitoring.
 - The app explains notification visibility limitations.
+
+
+## iPhone / iOS expansion
+
+Treat iOS as a separate native client, not a direct port of the Android notification-listener design. iOS does not provide third-party apps with unrestricted access to another messaging app's SMS inbox or notifications. A future iOS version should investigate supported user-initiated share/extension flows, Safari/link protection capabilities, and any Apple-approved communication safety APIs available at implementation time. Do not promise automatic cross-app SMS or WhatsApp monitoring on iPhone unless Apple exposes and approves the required capability. Reuse the Django API, Supabase identity and shared threat-analysis engine where the supported iOS user flow permits it.
