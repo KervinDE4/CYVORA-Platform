@@ -1,1 +1,116 @@
-(function(){"use strict";const $=id=>document.getElementById(id),base=()=>String(window.CYVORA_CONFIG?.API_BASE_URL||"").replace(/\/+$/,""),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));async function request(path,options={}){const token=await window.CyvoraAuth?.getBearerToken?.();if(!token)throw new Error("Please sign in to submit and view reports.");const response=await fetch(base()+"/api/v1/reports/"+path,{...options,headers:{Authorization:"Bearer "+token,...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Request failed ("+response.status+"). Please try again.");return data}function date(v){const d=new Date(v);return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleString()}function render(rows){const box=$("reportsList");if(!rows.length){box.innerHTML='<div class="cv-empty">No reports have been submitted from this account yet. Your reports will appear here.</div>';return}box.innerHTML=rows.map(r=>'<article class="cv-row" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong>'+esc(r.kind)+'</strong><span class="cv-tag">'+esc(String(r.status||"submitted").replace("_"," ").toUpperCase())+'</span></div><div class="cv-muted" style="margin-top:5px">'+esc(r.module_type||"CYVORA")+' · '+esc(date(r.created_at))+'</div><div style="margin-top:7px;font-size:13px">'+esc(r.target||"Incident details")+'</div><div class="cv-muted" style="margin-top:5px">'+esc(r.summary||"No additional notes")+'</div><div class="cv-muted" style="margin-top:5px">Assessment: '+esc(r.verdict||"Unverified")+'</div></article>').join("")}async function load(){const box=$("reportsList");box.innerHTML='<div class="cv-empty">Loading reports…</div>';try{render(await request("mine/"))}catch(e){box.innerHTML='<div class="cv-empty">'+esc(e.message)+'</div>'}}$("reportForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("submitReport"),feedback=$("reportFeedback");button.disabled=true;feedback.textContent="Submitting securely…";try{const data=await request("submit/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({module_type:$("reportModule").value,target_value:$("reportTarget").value.trim(),verdict:$("reportVerdict").value,risk_level:$("reportRisk").value,notes:$("reportNotes").value.trim()})});feedback.textContent=data.message||"Report saved.";$("reportForm").reset();await load()}catch(err){feedback.textContent=err.message}finally{button.disabled=false}});$("refreshReports").addEventListener("click",load);load()})();
+(function () {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const base = () => String(window.CYVORA_CONFIG?.API_BASE_URL || "").replace(/\/+$/, "");
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+
+  function readableError(value) {
+    if (value == null) return "";
+    if (Array.isArray(value)) return value.map(readableError).filter(Boolean).join(" ");
+    if (typeof value === "object") {
+      return Object.entries(value).map(([key, detail]) =>
+        key + ": " + readableError(detail)
+      ).join(" ");
+    }
+    return String(value);
+  }
+
+  async function request(path, options = {}) {
+    const token = await window.CyvoraAuth?.getBearerToken?.();
+    if (!token) throw new Error("Please sign in to submit and view reports.");
+
+    let response;
+    try {
+      response = await fetch(base() + "/api/v1/reports/" + path, {
+        ...options,
+        headers: {
+          Authorization: "Bearer " + token,
+          ...(options.headers || {})
+        }
+      });
+    } catch (_error) {
+      throw new Error("CYVORA could not reach the reporting service. Check your connection and try again.");
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(readableError(data.detail || data.error || data) ||
+        "Request failed (" + response.status + "). Please try again.");
+    }
+    return data;
+  }
+
+  function date(value) {
+    if (!value) return "Date unavailable";
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? "Date unavailable" : parsed.toLocaleString();
+  }
+
+  function render(rows) {
+    const box = $("reportsList");
+    if (!Array.isArray(rows) || !rows.length) {
+      box.innerHTML = '<div class="cv-empty">No reports have been submitted from this account yet. Your reports will appear here.</div>';
+      return;
+    }
+
+    box.innerHTML = rows.map(report =>
+      '<article class="cv-row" style="display:block">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<strong>' + esc(report.kind || "Incident report") + '</strong>' +
+          '<span class="cv-tag">' + esc(String(report.status || "submitted").replace(/_/g, " ").toUpperCase()) + '</span>' +
+        '</div>' +
+        '<div class="cv-muted" style="margin-top:5px">' +
+          esc(report.module_type || "CYVORA") + " · " + esc(date(report.created_at)) +
+        '</div>' +
+        '<div style="margin-top:7px;font-size:13px">' + esc(report.target || "Incident details") + '</div>' +
+        '<div class="cv-muted" style="margin-top:5px">' + esc(report.summary || "No additional notes") + '</div>' +
+        '<div class="cv-muted" style="margin-top:5px">Assessment: ' + esc(report.verdict || "Unverified") + '</div>' +
+      '</article>'
+    ).join("");
+  }
+
+  async function load() {
+    const box = $("reportsList");
+    box.innerHTML = '<div class="cv-empty">Loading reports…</div>';
+    try {
+      render(await request("mine/"));
+    } catch (error) {
+      box.innerHTML = '<div class="cv-empty">' + esc(error.message) + '</div>';
+    }
+  }
+
+  $("reportForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("submitReport");
+    const feedback = $("reportFeedback");
+    button.disabled = true;
+    feedback.textContent = "Submitting securely…";
+
+    try {
+      const result = await request("submit/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          module_type: $("reportModule").value,
+          target_value: $("reportTarget").value.trim(),
+          verdict: $("reportVerdict").value,
+          risk_level: $("reportRisk").value,
+          notes: $("reportNotes").value.trim()
+        })
+      });
+      feedback.textContent = result.message || "Report saved.";
+      $("reportForm").reset();
+      await load();
+    } catch (error) {
+      feedback.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("refreshReports").addEventListener("click", load);
+  load();
+})();
