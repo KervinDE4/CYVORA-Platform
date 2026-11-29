@@ -77,6 +77,19 @@
   if (signOutButton) {
     signOutButton.classList.add("cyvora-signout");
     header.querySelector(".cyvora-header-actions").appendChild(signOutButton);
+  } else if (isCommand || isAcademy) {
+    const signOut = document.createElement("button");
+    signOut.type = "button";
+    signOut.className = "cyvora-signout";
+    signOut.textContent = "Sign Out";
+    signOut.addEventListener("click", async () => {
+      const auth = window.CyvoraAuth;
+      const client = auth?.getSupabaseClient();
+      if (client) await client.auth.signOut({ scope: "local" });
+      auth?.setManualBearerToken("");
+      window.location.replace("login.html");
+    });
+    header.querySelector(".cyvora-header-actions").appendChild(signOut);
   }
 
   if (isCallTrust || isCommand || isAcademy) {
