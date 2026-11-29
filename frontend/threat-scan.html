@@ -209,7 +209,7 @@ document.getElementById("btnSignOut")?.addEventListener("click", async () => {
             try {
               const res = await window.ThreatScanApi.escalateScan(scan.id);
               advisorEl.classList.remove("hidden");
-              advisorEl.innerHTML = `<p style="margin:0;"><strong>Escalated:</strong> Official scam report submitted (community reports updated: ${res.community_reports_updated}).</p>`;
+              advisorEl.innerHTML = `<p style="margin:0;"><strong>Report status:</strong> ${res.detail || "Your report was saved for review."}</p><p class="muted" style="margin:6px 0 0;">Reference: ${res.report_id || "Already recorded"} · Status: ${res.status || "submitted"}</p>`;
             } catch (err) {
               showError(err.message);
             }

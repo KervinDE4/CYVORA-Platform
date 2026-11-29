@@ -29,6 +29,7 @@ function renderScanResult(containerEl, scan) {
   const similarThreats = scan.similar_threats ?? 0;
   const communityReports = scan.community_reports ?? 0;
   const explanation = scan.ai_explanation || scan.ai_summary || "";
+  const documentNotice = scan.analysis_notice || scan.findings?.document_analysis?.notice || "";
 
   const dnaEntries = [
     ["Social Engineering", dna.social_engineering ?? 0],
@@ -97,6 +98,7 @@ function renderScanResult(containerEl, scan) {
         </div>
       </div>
       <p style="margin:10px 0 0;">${escapeHtml(explanation)}</p>
+      ${documentNotice ? `<div class="cv-callout" style="margin-top:12px;"><strong>PDF analysis limitation:</strong> ${escapeHtml(documentNotice)}</div>` : ""}
       ${attackProfileHtml}
       <div class="report-action-box" style="margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
         <input id="threatScanReportNote" type="text" class="report-note-input" placeholder="Optional context about this suspicious link or message" aria-label="Optional report context" />

@@ -1,12 +1,12 @@
 import logging
 
-from rest_framework.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
 from pypdf import PdfReader
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import Scan, ScamReport
@@ -23,6 +23,11 @@ logger = logging.getLogger(__name__)
 
 MAX_PDF_PAGES = 20
 MAX_EXTRACTED_TEXT = 10000
+PDF_ANALYSIS_NOTICE = (
+    "PDF text screening only: CYVORA checks readable text for scam indicators. "
+    "It does not authenticate signatures, letterheads, issuer identity, seals, "
+    "or document integrity. A low-risk result does NOT prove this document is genuine."
+)
 
 INPUT_TYPE_TO_DB = {
     Scan.ScanType.URL: "url",
@@ -36,6 +41,7 @@ VERDICT_FROM_DB = {"clean": "safe", "suspicious": "suspicious", "malicious": "ma
 
 
 def _extract_pdf_text(uploaded_file):
+    """Extract bounded, machine-readable PDF text; OCR is intentionally unsupported."""
     uploaded_file.seek(0)
     reader = PdfReader(uploaded_file)
 
@@ -81,9 +87,20 @@ class ThreatScanAnalyzeView(APIView):
             result = run_threat_scan(scan_type=scan_type, input_value=input_value, channel=channel)
             db_input_type = INPUT_TYPE_TO_DB[scan_type]
             db_verdict = VERDICT_TO_DB[result["verdict"]]
-            findings = result["findings"]
-            containment_steps = findings.get("containment_steps", [])
+            findings = dict(result["findings"] or {})
+            summary = result["ai_summary"] or ""
 
+            # Persist the limitation with the scan itself, not only in the one-time response.
+            # This ensures the same warning is available when the user opens scan history.
+            if uploaded_file is not None:
+                findings["document_analysis"] = {
+                    "scope": "readable_text_only",
+                    "authenticity_verified": False,
+                    "notice": PDF_ANALYSIS_NOTICE,
+                }
+                summary = f"{summary}\n\nDOCUMENT LIMITATION: {PDF_ANALYSIS_NOTICE}".strip()
+
+            containment_steps = findings.get("containment_steps", [])
             scan_obj = Scan.objects.create(
                 user_id=request.user.id,
                 module_type="threat_scan",
@@ -93,12 +110,14 @@ class ThreatScanAnalyzeView(APIView):
                 verdict=db_verdict,
                 risk_score=result["risk_score"],
                 headline=f"{scan_type.title()} analysis: {result['verdict'].title()}",
-                summary=result["ai_summary"],
+                summary=summary,
                 indicators=findings,
                 containment_steps=containment_steps,
             )
             response_data = ScanRecordSerializer(scan_obj).data
             response_data["verdict"] = VERDICT_FROM_DB.get(scan_obj.verdict, scan_obj.verdict)
+            if uploaded_file is not None:
+                response_data["analysis_notice"] = PDF_ANALYSIS_NOTICE
             return Response(response_data, status=status.HTTP_201_CREATED)
         except Exception:
             logger.exception(
@@ -107,7 +126,7 @@ class ThreatScanAnalyzeView(APIView):
                 request.user.id,
             )
             return Response(
-                {"detail": "ThreatScan could not complete this analysis. Check the backend application logs for the recorded exception."},
+                {"detail": "ThreatScan could not complete this analysis. Please try again later. The technical error has been recorded."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -125,11 +144,14 @@ class ThreatScanHistoryView(APIView):
             data = ScanRecordSerializer(records, many=True).data
             for item, record in zip(data, records):
                 item["verdict"] = VERDICT_FROM_DB.get(record.verdict, record.verdict)
+                document_analysis = (record.findings or {}).get("document_analysis", {})
+                if document_analysis.get("scope") == "readable_text_only":
+                    item["analysis_notice"] = document_analysis.get("notice", PDF_ANALYSIS_NOTICE)
             return Response(data, status=status.HTTP_200_OK)
         except Exception:
             logger.exception("ThreatScan history retrieval failed (user_id=%s)", request.user.id)
             return Response(
-                {"detail": "ThreatScan history could not be loaded. Check the backend application logs for the recorded exception."},
+                {"detail": "ThreatScan history could not be loaded. Please try again later."},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
@@ -150,7 +172,6 @@ class ThreatScanAdvisorView(APIView):
         )
         guidance = generate_security_advisor_guidance(scan_obj)
         return Response(guidance, status=status.HTTP_200_OK)
-
 
 
 def _escalation_category(scan_obj):
