@@ -34,13 +34,12 @@ def _canonicalize_target(module_type, raw_target):
             digits = digits[2:]
         return f"phone:{digits}"
 
-    lowered = cleaned.lower()
-    if "://" in lowered:
-        parsed = urlparse(lowered)
-        host = (parsed.hostname or "").rstrip(".")
+    if "://" in cleaned:
+        parsed = urlparse(cleaned)
+        host = (parsed.hostname or "").lower().rstrip(".")
         path = parsed.path.rstrip("/") or "/"
         return f"url:{host}{path}"
-    return "payload:" + " ".join(lowered.split())
+    return "payload:" + " ".join(cleaned.lower().split())
 
 
 def _fingerprint_target(module_type, raw_target):
