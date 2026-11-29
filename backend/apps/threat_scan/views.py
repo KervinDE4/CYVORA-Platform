@@ -99,6 +99,19 @@ class ThreatScanAnalyzeView(APIView):
             )
             response_data = ScanRecordSerializer(scan_obj).data
             response_data["verdict"] = VERDICT_FROM_DB.get(scan_obj.verdict, scan_obj.verdict)
+            if uploaded_file is not None:
+                notice = (
+                    "PDF text screening only: CYVORA checks readable text for scam indicators. "
+                    "It does not authenticate signatures, letterheads, issuer identity, seals, "
+                    "or document integrity. A low-risk result does NOT prove this document is genuine."
+                )
+                response_data["analysis_notice"] = notice
+                response_data["findings"]["document_analysis"] = {
+                    "scope": "readable_text_only",
+                    "authenticity_verified": False,
+                    "notice": notice,
+                }
+                response_data["ai_summary"] = (response_data.get("ai_summary", "") + "\\n\\nDOCUMENT LIMITATION: " + notice).strip()
             return Response(response_data, status=status.HTTP_201_CREATED)
         except Exception:
             logger.exception(
