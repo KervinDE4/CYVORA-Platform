@@ -17,3 +17,7 @@ Native Kotlin companion prototype for local SMS-notification screening.
 
 ## Build
 Open this folder in Android Studio with Android SDK 35 and JDK 17. Sync Gradle, build the app module, install on a physical Android device, then enable notification access in the app.
+
+
+## CI download
+The GitHub Actions build publishes `app-debug.apk` as the `cyvora-sentinel-debug-apk` artifact when the current workflow completes successfully.
