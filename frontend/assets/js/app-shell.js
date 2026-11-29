@@ -3,11 +3,15 @@
   const path = window.location.pathname.toLowerCase();
   const isCallTrust = path.endsWith("/call-trust.html");
   const isThreatScan = path.endsWith("/threat-scan.html");
-  if (!isCallTrust && !isThreatScan) return;
+  const isCommand = path.endsWith("/command.html");
+  const isAcademy = path.endsWith("/academy.html");
+  if (!isCallTrust && !isThreatScan && !isCommand && !isAcademy) return;
 
   const contentRoot = isCallTrust
     ? document.querySelector(".main-wrap .content-grid")
-    : document.querySelector(".cyvora-shell");
+    : (isCommand || isAcademy)
+      ? document.querySelector(".cv-page")
+      : document.querySelector(".cyvora-shell");
   if (!contentRoot) return;
 
   const emailBadge = document.getElementById("userEmailBadge");
@@ -48,7 +52,6 @@
       <a class="cyvora-nav-link" href="command.html"><span class="cyvora-nav-icon">⌂</span><span class="cyvora-nav-label">Command</span></a>
       <a class="cyvora-nav-link" href="call-trust.html"><span class="cyvora-nav-icon">◉</span><span class="cyvora-nav-label">CallTrust</span></a>
       <a class="cyvora-nav-link" href="threat-scan.html"><span class="cyvora-nav-icon">⌕</span><span class="cyvora-nav-label">ThreatScan</span></a>
-      <a class="cyvora-nav-link" href="secure-score.html"><span class="cyvora-nav-icon">◈</span><span class="cyvora-nav-label">SecureScore</span></a>
       <a class="cyvora-nav-link" href="academy.html"><span class="cyvora-nav-icon">▣</span><span class="cyvora-nav-label">Academy</span></a>
       <a class="cyvora-nav-link" href="report.html"><span class="cyvora-nav-icon">▤</span><span class="cyvora-nav-label">Reports</span></a>
     </nav>
@@ -76,9 +79,9 @@
     header.querySelector(".cyvora-header-actions").appendChild(signOutButton);
   }
 
-  if (isCallTrust) {
+  if (isCallTrust || isCommand || isAcademy) {
     pageContent.appendChild(contentRoot);
-    document.querySelector(".app-shell")?.remove();
+    if (isCallTrust) document.querySelector(".app-shell")?.remove();
   } else {
     const oldShell = document.querySelector(".cyvora-shell");
     const children = Array.from(oldShell.children);
@@ -86,7 +89,7 @@
     oldShell.remove();
   }
 
-  const activeHref = isCallTrust ? "call-trust.html" : "threat-scan.html";
+  const activeHref = isCallTrust ? "call-trust.html" : isCommand ? "command.html" : isAcademy ? "academy.html" : "threat-scan.html";
   const activeLink = sidebar.querySelector('a[href="' + activeHref + '"]');
   activeLink?.setAttribute("aria-current", "page");
   main.appendChild(pageContent);
