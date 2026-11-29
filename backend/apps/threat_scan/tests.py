@@ -34,7 +34,7 @@ class RiskClassificationTests(SimpleTestCase):
         self.assertEqual(combine_message_url_scores(20, 20), 20)
 
     def test_meaningful_message_and_url_signals_get_limited_bonus(self):
-        self.assertEqual(combine_message_url_scores(35, 30), 40)
+        self.assertEqual(combine_message_url_scores(35, 30), 37)
 
     def test_signal_below_meaningful_threshold_gets_no_bonus(self):
         self.assertEqual(combine_message_url_scores(24, 80), 80)
