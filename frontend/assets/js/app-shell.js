@@ -5,11 +5,12 @@
   const isThreatScan = path.endsWith("/threat-scan.html");
   const isCommand = path.endsWith("/command.html");
   const isAcademy = path.endsWith("/academy.html");
-  if (!isCallTrust && !isThreatScan && !isCommand && !isAcademy) return;
+  const isReport = path.endsWith("/report.html");
+  if (!isCallTrust && !isThreatScan && !isCommand && !isAcademy && !isReport) return;
 
   const contentRoot = isCallTrust
     ? document.querySelector(".main-wrap .content-grid")
-    : (isCommand || isAcademy)
+    : (isCommand || isAcademy || isReport)
       ? document.querySelector(".cv-page")
       : document.querySelector(".cyvora-shell");
   if (!contentRoot) return;
@@ -77,7 +78,7 @@
   if (signOutButton) {
     signOutButton.classList.add("cyvora-signout");
     header.querySelector(".cyvora-header-actions").appendChild(signOutButton);
-  } else if (isCommand || isAcademy) {
+  } else if (isCommand || isAcademy || isReport) {
     const signOut = document.createElement("button");
     signOut.type = "button";
     signOut.className = "cyvora-signout";
@@ -92,7 +93,7 @@
     header.querySelector(".cyvora-header-actions").appendChild(signOut);
   }
 
-  if (isCallTrust || isCommand || isAcademy) {
+  if (isCallTrust || isCommand || isAcademy || isReport) {
     pageContent.appendChild(contentRoot);
     if (isCallTrust) document.querySelector(".app-shell")?.remove();
   } else {
@@ -102,7 +103,7 @@
     oldShell.remove();
   }
 
-  const activeHref = isCallTrust ? "call-trust.html" : isCommand ? "command.html" : isAcademy ? "academy.html" : "threat-scan.html";
+  const activeHref = isCallTrust ? "call-trust.html" : isCommand ? "command.html" : isAcademy ? "academy.html" : isReport ? "report.html" : "threat-scan.html";
   const activeLink = sidebar.querySelector('a[href="' + activeHref + '"]');
   activeLink?.setAttribute("aria-current", "page");
   main.appendChild(pageContent);
