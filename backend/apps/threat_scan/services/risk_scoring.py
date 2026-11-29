@@ -31,7 +31,7 @@ def combine_message_url_scores(message_score: int, url_score: int) -> int:
     combined = max(message, url)
 
     if message >= 25 and url >= 25:
-        corroboration = min(12, min(message, url) // 4)
+        corroboration = min(12, min(message, url) // 6)
         combined += corroboration
 
     return min(MAX_RISK_SCORE, combined)
