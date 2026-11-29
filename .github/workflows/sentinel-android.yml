@@ -1,5 +1,6 @@
 name: Android Sentinel build
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "android/sentinel/**"
