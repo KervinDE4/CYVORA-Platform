@@ -89,7 +89,9 @@ class CallTrustVerifyView(APIView):
         confidence = max(4, min(99, confidence))
 
         is_spoofed = (not is_official) or (confidence < 45)
-        verdict_api = "SPOOFED" if is_spoofed else "LEGITIMATE"
+        # A configured caller-number match is not cryptographic proof of caller identity.
+        # Keep the result wording conservative: caller ID can be spoofed.
+        verdict_api = "SPOOFED" if is_spoofed else "NUMBER_MATCHED_UNVERIFIED"
         risk_level = (
             "HIGH RISK" if confidence < 35 else "MEDIUM RISK" if confidence < 70 else "LOW RISK"
         )
@@ -100,7 +102,7 @@ class CallTrustVerifyView(APIView):
         demand_names = [DEMAND_LABELS.get(d, d) for d in caller_demands]
         notes = [
             (
-                f"Matched verified outbound trunk for {matched_org}."
+                f"Number matches a configured reference entry for {matched_org}; this does not authenticate the caller and caller ID can be spoofed."
                 if is_official
                 else f"Number {phone_number} is not listed as an official trunk for '{claimed_institution}'."
             ),
@@ -159,9 +161,9 @@ class CallTrustVerifyView(APIView):
                 "risk_level": risk_level,
                 "risk_class": risk_class,
                 "attestation": (
-                    "Level A (Full Attestation)"
+                    "Configured number-list match only — caller identity unverified"
                     if is_official
-                    else "Level C (Gateway Only / Untrusted)"
+                    else "No configured number-list match — caller identity unverified"
                 ),
                 "notes": notes,
             },
