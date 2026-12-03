@@ -263,19 +263,22 @@
 
   function renderResult(res) {
     const spoofed = String(res.verdict).toUpperCase() === "SPOOFED";
+    const numberMatchedUnverified = String(res.verdict).toUpperCase() === "NUMBER_MATCHED_UNVERIFIED";
     dossierBannerTitle.textContent = spoofed
-      ? "CRITICAL SPOOFING WARNING — UNAUTHORIZED CALLER"
-      : "VERIFIED OUTBOUND IDENTITY — AUTHENTICATED CALLER";
-    dossierBannerTitle.style.color = spoofed ? "var(--red)" : "var(--green)";
+      ? "CRITICAL WARNING — CALLER NOT VERIFIED"
+      : numberMatchedUnverified
+        ? "NUMBER MATCH ONLY — CALLER IDENTITY UNVERIFIED"
+        : "CALLER IDENTITY REQUIRES INDEPENDENT CONFIRMATION";
+    dossierBannerTitle.style.color = spoofed ? "var(--red)" : numberMatchedUnverified ? "var(--amber)" : "var(--amber)";
 
     dossierMeta.textContent = `DOSSIER REF: #CT-${Math.floor(1000 + Math.random() * 9000)} · JUST ANALYZED`;
     dossierRiskPill.textContent = res.risk_level || (spoofed ? "HIGH RISK" : "LOW RISK");
     dossierRiskPill.className = `risk-pill ${res.risk_class || (spoofed ? "high" : "low")}`;
 
     confidenceValue.textContent = `${res.confidence_score}%`;
-    confidenceValue.style.color = spoofed ? "var(--red)" : "var(--green)";
-    confidenceLabel.textContent = spoofed ? "SEVERELY COMPROMISED" : "HIGH TRUST";
-    confidenceLabel.style.color = spoofed ? "var(--red)" : "var(--green)";
+    confidenceValue.style.color = spoofed ? "var(--red)" : "var(--amber)";
+    confidenceLabel.textContent = spoofed ? "HIGH-RISK SIGNALS" : numberMatchedUnverified ? "NUMBER MATCH ONLY" : "NOT AUTHENTICATED";
+    confidenceLabel.style.color = spoofed ? "var(--red)" : "var(--amber)";
 
     metaTarget.textContent = res.phone_number;
     metaIdentity.textContent = res.claimed_institution;
@@ -297,8 +300,8 @@
     const phoneLabel = document.createElement("span");
     phoneLabel.textContent = String(res.phone_number || "");
     const verdictLabel = document.createElement("span");
-    verdictLabel.className = spoofed ? "tag-spoofed" : "tag-legit";
-    verdictLabel.textContent = spoofed ? "SPOOFED" : "LEGITIMATE";
+    verdictLabel.className = spoofed ? "tag-spoofed" : "tag-unverified";
+    verdictLabel.textContent = spoofed ? "HIGH RISK" : numberMatchedUnverified ? "NUMBER MATCH" : "UNVERIFIED";
     li.append(phoneLabel, verdictLabel);
     ledgerList.prepend(li);
 
@@ -342,8 +345,8 @@
       const phoneLabel = document.createElement("span");
       phoneLabel.textContent = String(row.phone_number || "");
       const verdictLabel = document.createElement("span");
-      verdictLabel.className = spoofed ? "tag-spoofed" : "tag-legit";
-      verdictLabel.textContent = spoofed ? "SPOOFED" : "LEGITIMATE";
+      verdictLabel.className = spoofed ? "tag-spoofed" : "tag-unverified";
+      verdictLabel.textContent = spoofed ? "HIGH RISK" : "UNVERIFIED";
       item.append(phoneLabel, verdictLabel);
       ledgerList.appendChild(item);
     });
