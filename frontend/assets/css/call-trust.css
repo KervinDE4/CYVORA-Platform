@@ -547,3 +547,5 @@ body {
   background: rgba(245,158,11,.08);
   color: #fcd34d !important;
 }
+
+.tag-unverified { font-size: .68rem; color: var(--amber); font-weight: 700; }
