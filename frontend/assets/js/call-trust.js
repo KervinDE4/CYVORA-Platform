@@ -22,6 +22,7 @@
 
   const selectedDemands = new Set();
   let latestCallTrustResult = null;
+  let lastInstitutionLookupName = "";
 
   const form = document.getElementById("callerProbeForm");
   const numberInput = document.getElementById("inboundNumber");
@@ -132,6 +133,7 @@
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || `Institution lookup failed (${response.status}).`);
 
+      lastInstitutionLookupName = institution.toLowerCase();
       lookupStatus.textContent = data.message || "Lookup completed.";
       const statusLine = document.createElement("p");
       statusLine.className = "institution-result-status";
@@ -283,7 +285,9 @@
 
     // Render API/user-controlled values as text, never as HTML.
     forensicsList.replaceChildren();
-    (res.notes || []).forEach((note) => {
+    const resultNotes = [...(res.notes || [])];
+    resultNotes.push("Safety recommendation (applies even to a LOW RISK or SAFE result): independently contact the claimed institution using the official contact details published on its website. A matching organisation or listed number does not prove this caller is genuine.");
+    resultNotes.forEach((note) => {
       const item = document.createElement("li");
       item.textContent = String(note);
       forensicsList.appendChild(item);
@@ -367,12 +371,15 @@
       errorBanner.classList.remove("hidden");
       return;
     }
-    const caller_demands = Array.from(selectedDemands);
+    const caller_demands = Array.from(selectedDemands).map((d) => d.startsWith("custom:") ? d.slice(7) : d);
 
     btnVerify.disabled = true;
     btnVerify.textContent = "Verifying...";
 
     try {
+      if (lastInstitutionLookupName !== claimed_institution.toLowerCase()) {
+        await lookupInstitution();
+      }
       const apiBase = window.CYVORA_CONFIG?.API_BASE_URL || "http://127.0.0.1:8000";
       const token = await window.CyvoraAuth?.getBearerToken?.();
       const headers = { "Content-Type": "application/json" };
