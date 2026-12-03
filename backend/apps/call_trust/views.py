@@ -89,7 +89,9 @@ class CallTrustVerifyView(APIView):
         confidence = max(4, min(99, confidence))
 
         is_spoofed = (not is_official) or (confidence < 45)
-        verdict_api = "SPOOFED" if is_spoofed else "LEGITIMATE"
+        # A configured caller-number match is not cryptographic proof of caller identity.
+        # Keep the result wording conservative: caller ID can be spoofed.
+        verdict_api = "SPOOFED" if is_spoofed else "NUMBER_MATCHED_UNVERIFIED"
         risk_level = (
             "HIGH RISK" if confidence < 35 else "MEDIUM RISK" if confidence < 70 else "LOW RISK"
         )
@@ -100,7 +102,7 @@ class CallTrustVerifyView(APIView):
         demand_names = [DEMAND_LABELS.get(d, d) for d in caller_demands]
         notes = [
             (
-                f"Matched verified outbound trunk for {matched_org}."
+                f"Number matches a configured reference entry for {matched_org}; this does not authenticate the caller and caller ID can be spoofed."
                 if is_official
                 else f"Number {phone_number} is not listed as an official trunk for '{claimed_institution}'."
             ),
@@ -131,15 +133,15 @@ class CallTrustVerifyView(APIView):
         db_verdict = (
             CallCheck.Verdict.HIGH_RISK
             if is_spoofed
-            else CallCheck.Verdict.VERIFIED_SAFE
+            else CallCheck.Verdict.SUSPICIOUS
         )
-        findings["confidence_score"] = confidence
-        findings["risk_level"] = risk_level
+        findings["confidence_score"] = None if is_official else confidence
+        findings["risk_level"] = "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY"
         create_kwargs = {
             "user_id": user_id,
             "phone_number": phone_number,
             "normalized_phone": normalized,
-            "risk_score": 100 - confidence,
+            "risk_score": 100 - confidence if is_spoofed else 50,
             "claimed_institution": claimed_institution,
             "caller_demands": caller_demands,
             "verdict": db_verdict,
@@ -154,14 +156,14 @@ class CallTrustVerifyView(APIView):
                 "phone_number": record.phone_number,
                 "claimed_institution": record.claimed_institution,
                 "caller_demands": record.caller_demands,
-                "confidence_score": confidence,
+                "confidence_score": None if is_official else confidence,
                 "verdict": verdict_api,
-                "risk_level": risk_level,
-                "risk_class": risk_class,
+                "risk_level": "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY",
+                "risk_class": "high" if is_spoofed else "medium",
                 "attestation": (
-                    "Level A (Full Attestation)"
+                    "Configured number-list match only — caller identity unverified"
                     if is_official
-                    else "Level C (Gateway Only / Untrusted)"
+                    else "No configured number-list match — caller identity unverified"
                 ),
                 "notes": notes,
             },

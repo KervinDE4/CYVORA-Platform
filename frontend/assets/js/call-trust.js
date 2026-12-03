@@ -22,10 +22,17 @@
 
   const selectedDemands = new Set();
   let latestCallTrustResult = null;
+  let lastInstitutionLookupName = "";
 
   const form = document.getElementById("callerProbeForm");
   const numberInput = document.getElementById("inboundNumber");
   const institutionSelect = document.getElementById("claimedInstitution");
+  const customInstitutionInput = document.getElementById("customInstitution");
+  const lookupButton = document.getElementById("lookupInstitutionBtn");
+  const lookupStatus = document.getElementById("institutionLookupStatus");
+  const lookupResult = document.getElementById("institutionLookupResult");
+  const customDemandInput = document.getElementById("customDemand");
+  const addCustomDemandButton = document.getElementById("addCustomDemand");
   const chipsContainer = document.getElementById("callerDemandsGroup");
   const demandCountEl = document.getElementById("selectedDemandsCount");
   const btnVerify = document.getElementById("btnVerifyAuth");
@@ -68,6 +75,135 @@
   function updateDemandCount() {
     demandCountEl.textContent = `${selectedDemands.size} selected`;
   }
+
+  function getClaimedInstitution() {
+    if (institutionSelect?.value === "__custom__") {
+      return (customInstitutionInput?.value || "").trim();
+    }
+    return (institutionSelect?.value || "").trim();
+  }
+
+  institutionSelect?.addEventListener("change", () => {
+    const isCustom = institutionSelect.value === "__custom__";
+    customInstitutionInput?.classList.toggle("hidden", !isCustom);
+    if (isCustom) customInstitutionInput?.focus();
+  });
+
+  addCustomDemandButton?.addEventListener("click", () => {
+    const description = (customDemandInput?.value || "").trim();
+    if (!description) {
+      customDemandInput?.focus();
+      return;
+    }
+    const key = `custom:${description}`;
+    if (!selectedDemands.has(key)) {
+      selectedDemands.add(key);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "demand-chip selected";
+      chip.dataset.demand = key;
+      chip.textContent = description;
+      chipsContainer?.appendChild(chip);
+      updateDemandCount();
+    }
+    customDemandInput.value = "";
+  });
+
+  async function lookupInstitution() {
+    const institution = getClaimedInstitution();
+    if (!institution) {
+      lookupStatus.textContent = "Enter the institution the caller claimed to represent first.";
+      customInstitutionInput?.focus();
+      return;
+    }
+    lookupButton.disabled = true;
+    lookupButton.textContent = "Searching...";
+    lookupStatus.textContent = "Searching for the organisation and checking its official website...";
+    lookupResult.replaceChildren();
+
+    try {
+      const apiBase = window.CYVORA_CONFIG?.API_BASE_URL || "http://127.0.0.1:8000";
+      const token = await window.CyvoraAuth?.getBearerToken?.();
+      if (!token) throw new Error("Please sign in to use institution verification.");
+      const response = await fetch(`${apiBase}/api/v1/call-trust/institution-lookup/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ institution, country: "Eswatini" }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || `Institution lookup failed (${response.status}).`);
+
+      lastInstitutionLookupName = institution.toLowerCase();
+      lookupStatus.textContent = data.message || "Lookup completed.";
+      const statusLine = document.createElement("p");
+      statusLine.className = "institution-result-status";
+      statusLine.textContent = data.status === "found"
+        ? `Organisation found: ${data.organisation_name || institution}`
+        : data.status === "unavailable"
+          ? "Live search is currently unavailable."
+          : "The organisation could not be confirmed from available sources.";
+      lookupResult.appendChild(statusLine);
+
+      if (data.official_website) {
+        const site = document.createElement("a");
+        site.href = data.official_website;
+        site.target = "_blank";
+        site.rel = "noopener noreferrer";
+        site.textContent = data.official_website;
+        site.className = "institution-source-link";
+        lookupResult.appendChild(site);
+      }
+      if (Array.isArray(data.contacts) && data.contacts.length) {
+        const heading = document.createElement("h4");
+        heading.textContent = "Public contacts found on the official website";
+        lookupResult.appendChild(heading);
+        data.contacts.forEach((contact) => {
+          const item = document.createElement("div");
+          item.className = "institution-contact";
+          const number = document.createElement("strong");
+          number.textContent = contact.number || "";
+          const source = document.createElement("a");
+          source.href = contact.source_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "View source";
+          item.append(number, source);
+          lookupResult.appendChild(item);
+        });
+      }
+      if (data.contact_message) {
+        const guidance = document.createElement("p");
+        guidance.className = "institution-guidance";
+        guidance.textContent = data.contact_message;
+        lookupResult.appendChild(guidance);
+      }
+      if (Array.isArray(data.sources) && data.sources.length) {
+        const sourceHeading = document.createElement("h4");
+        sourceHeading.textContent = "Search and contact-page sources";
+        lookupResult.appendChild(sourceHeading);
+        data.sources.forEach((url) => {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = url;
+          link.className = "institution-source-link";
+          lookupResult.appendChild(link);
+        });
+      }
+      const warning = document.createElement("p");
+      warning.className = "institution-warning";
+      warning.textContent = "Important: Finding this organisation online does not verify that the caller works for it. Even if the call is rated safe, contact the organisation independently using the official website's published details. Do not call back the number that contacted you or share an OTP, PIN, or password.";
+      lookupResult.appendChild(warning);
+    } catch (error) {
+      lookupStatus.textContent = error?.message || "Institution lookup could not be completed.";
+    } finally {
+      lookupButton.disabled = false;
+      lookupButton.textContent = "Find institution";
+    }
+  }
+
+  lookupButton?.addEventListener("click", lookupInstitution);
 
   chipsContainer?.addEventListener("click", (e) => {
     const chip = e.target.closest(".demand-chip");
@@ -116,30 +252,33 @@
       phone_number: phoneRaw,
       claimed_institution: institution,
       caller_demands: demands,
-      confidence_score: confidence,
-      verdict: isSpoofed ? "SPOOFED" : "LEGITIMATE",
+      confidence_score: isOfficial ? null : confidence,
+      verdict: isSpoofed ? "SPOOFED" : "NUMBER_MATCHED_UNVERIFIED",
       risk_level: riskLevel,
       risk_class: riskClass,
-      attestation: isOfficial ? "Level A (Full Attestation)" : "Level C (Gateway Only / Untrusted)",
+      attestation: isOfficial ? "Configured number-list match only — caller identity unverified" : "No configured number-list match — caller identity unverified",
       notes,
     };
   }
 
   function renderResult(res) {
     const spoofed = String(res.verdict).toUpperCase() === "SPOOFED";
+    const numberMatchedUnverified = String(res.verdict).toUpperCase() === "NUMBER_MATCHED_UNVERIFIED";
     dossierBannerTitle.textContent = spoofed
-      ? "CRITICAL SPOOFING WARNING — UNAUTHORIZED CALLER"
-      : "VERIFIED OUTBOUND IDENTITY — AUTHENTICATED CALLER";
-    dossierBannerTitle.style.color = spoofed ? "var(--red)" : "var(--green)";
+      ? "CRITICAL WARNING — CALLER NOT VERIFIED"
+      : numberMatchedUnverified
+        ? "NUMBER MATCH ONLY — CALLER IDENTITY UNVERIFIED"
+        : "CALLER IDENTITY REQUIRES INDEPENDENT CONFIRMATION";
+    dossierBannerTitle.style.color = spoofed ? "var(--red)" : numberMatchedUnverified ? "var(--amber)" : "var(--amber)";
 
     dossierMeta.textContent = `DOSSIER REF: #CT-${Math.floor(1000 + Math.random() * 9000)} · JUST ANALYZED`;
     dossierRiskPill.textContent = res.risk_level || (spoofed ? "HIGH RISK" : "LOW RISK");
     dossierRiskPill.className = `risk-pill ${res.risk_class || (spoofed ? "high" : "low")}`;
 
-    confidenceValue.textContent = `${res.confidence_score}%`;
-    confidenceValue.style.color = spoofed ? "var(--red)" : "var(--green)";
-    confidenceLabel.textContent = spoofed ? "SEVERELY COMPROMISED" : "HIGH TRUST";
-    confidenceLabel.style.color = spoofed ? "var(--red)" : "var(--green)";
+    confidenceValue.textContent = res.confidence_score == null ? "N/A" : `${res.confidence_score}%`;
+    confidenceValue.style.color = spoofed ? "var(--red)" : "var(--amber)";
+    confidenceLabel.textContent = spoofed ? "HIGH-RISK SIGNALS" : numberMatchedUnverified ? "NUMBER MATCH ONLY" : "NOT AUTHENTICATED";
+    confidenceLabel.style.color = spoofed ? "var(--red)" : "var(--amber)";
 
     metaTarget.textContent = res.phone_number;
     metaIdentity.textContent = res.claimed_institution;
@@ -149,7 +288,9 @@
 
     // Render API/user-controlled values as text, never as HTML.
     forensicsList.replaceChildren();
-    (res.notes || []).forEach((note) => {
+    const resultNotes = [...(res.notes || [])];
+    resultNotes.push("Safety recommendation (applies even to a LOW RISK or SAFE result): independently contact the claimed institution using the official contact details published on its website. A matching organisation or listed number does not prove this caller is genuine.");
+    resultNotes.forEach((note) => {
       const item = document.createElement("li");
       item.textContent = String(note);
       forensicsList.appendChild(item);
@@ -159,8 +300,8 @@
     const phoneLabel = document.createElement("span");
     phoneLabel.textContent = String(res.phone_number || "");
     const verdictLabel = document.createElement("span");
-    verdictLabel.className = spoofed ? "tag-spoofed" : "tag-legit";
-    verdictLabel.textContent = spoofed ? "SPOOFED" : "LEGITIMATE";
+    verdictLabel.className = spoofed ? "tag-spoofed" : "tag-unverified";
+    verdictLabel.textContent = spoofed ? "HIGH RISK" : numberMatchedUnverified ? "NUMBER MATCH" : "UNVERIFIED";
     li.append(phoneLabel, verdictLabel);
     ledgerList.prepend(li);
 
@@ -204,8 +345,8 @@
       const phoneLabel = document.createElement("span");
       phoneLabel.textContent = String(row.phone_number || "");
       const verdictLabel = document.createElement("span");
-      verdictLabel.className = spoofed ? "tag-spoofed" : "tag-legit";
-      verdictLabel.textContent = spoofed ? "SPOOFED" : "LEGITIMATE";
+      verdictLabel.className = spoofed ? "tag-spoofed" : "tag-unverified";
+      verdictLabel.textContent = spoofed ? "HIGH RISK" : "UNVERIFIED";
       item.append(phoneLabel, verdictLabel);
       ledgerList.appendChild(item);
     });
@@ -227,13 +368,21 @@
     errorBanner.textContent = "";
 
     const phone_number = numberInput.value.trim();
-    const claimed_institution = institutionSelect.value;
-    const caller_demands = Array.from(selectedDemands);
+    const claimed_institution = getClaimedInstitution();
+    if (!claimed_institution) {
+      errorBanner.textContent = "Enter the institution the caller claimed to represent.";
+      errorBanner.classList.remove("hidden");
+      return;
+    }
+    const caller_demands = Array.from(selectedDemands).map((d) => d.startsWith("custom:") ? d.slice(7) : d);
 
     btnVerify.disabled = true;
     btnVerify.textContent = "Verifying...";
 
     try {
+      if (lastInstitutionLookupName !== claimed_institution.toLowerCase()) {
+        await lookupInstitution();
+      }
       const apiBase = window.CYVORA_CONFIG?.API_BASE_URL || "http://127.0.0.1:8000";
       const token = await window.CyvoraAuth?.getBearerToken?.();
       const headers = { "Content-Type": "application/json" };
