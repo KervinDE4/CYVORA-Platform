@@ -135,7 +135,7 @@ class CallTrustVerifyView(APIView):
             if is_spoofed
             else CallCheck.Verdict.SUSPICIOUS
         )
-        findings["confidence_score"] = None if is_official else confidence
+        findings["confidence_score"] = confidence
         findings["risk_level"] = "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY"
         create_kwargs = {
             "user_id": user_id,
@@ -156,7 +156,7 @@ class CallTrustVerifyView(APIView):
                 "phone_number": record.phone_number,
                 "claimed_institution": record.claimed_institution,
                 "caller_demands": record.caller_demands,
-                "confidence_score": None if is_official else confidence,
+                "confidence_score": None if (is_official and not is_spoofed) else confidence,
                 "verdict": verdict_api,
                 "risk_level": "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY",
                 "risk_class": "high" if is_spoofed else "medium",
@@ -189,7 +189,12 @@ class CallTrustHistoryView(APIView):
                 "phone_number": row.phone_number,
                 "claimed_institution": row.claimed_institution,
                 "caller_demands": row.caller_demands or [],
-                "confidence_score": int((row.findings or {}).get("confidence_score", 100 - row.risk_score)),
+                "confidence_score": (
+                    None
+                    if row.verdict == CallCheck.Verdict.SUSPICIOUS
+                    and (row.findings or {}).get("matched_official_trunk")
+                    else int((row.findings or {}).get("confidence_score", 100 - row.risk_score))
+                ),
                 "risk_level": (row.findings or {}).get(
                     "risk_level",
                     "HIGH RISK" if row.risk_score >= 65 else "MEDIUM RISK" if row.risk_score >= 30 else "LOW RISK",
