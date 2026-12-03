@@ -177,11 +177,32 @@ def _fetch_official_contacts(website):
             continue
         visited.add(page_url)
         try:
-            response = requests.get(
-                page_url, headers=headers, timeout=6, allow_redirects=True
-            )
-            response.raise_for_status()
-            final_url = response.url
+            # Validate every redirect before following it; never allow a public
+            # page to redirect the server to localhost or a private network.
+            current_url = page_url
+            response = None
+            for _ in range(4):
+                if not _same_site(current_url, root_host):
+                    response = None
+                    break
+                response = requests.get(
+                    current_url,
+                    headers=headers,
+                    timeout=6,
+                    allow_redirects=False,
+                )
+                if response.is_redirect or response.is_permanent_redirect:
+                    location = response.headers.get("Location")
+                    if not location:
+                        response = None
+                        break
+                    current_url = urljoin(current_url, location)
+                    continue
+                response.raise_for_status()
+                break
+            if response is None or response.is_redirect or response.is_permanent_redirect:
+                continue
+            final_url = current_url
             if not _same_site(final_url, root_host):
                 continue
             html = response.text[:1_000_000]
