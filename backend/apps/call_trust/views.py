@@ -133,7 +133,7 @@ class CallTrustVerifyView(APIView):
         db_verdict = (
             CallCheck.Verdict.HIGH_RISK
             if is_spoofed
-            else CallCheck.Verdict.VERIFIED_SAFE
+            else CallCheck.Verdict.SUSPICIOUS
         )
         findings["confidence_score"] = confidence
         findings["risk_level"] = risk_level
@@ -141,7 +141,7 @@ class CallTrustVerifyView(APIView):
             "user_id": user_id,
             "phone_number": phone_number,
             "normalized_phone": normalized,
-            "risk_score": 100 - confidence,
+            "risk_score": 100 - confidence if is_spoofed else 50,
             "claimed_institution": claimed_institution,
             "caller_demands": caller_demands,
             "verdict": db_verdict,
@@ -156,10 +156,10 @@ class CallTrustVerifyView(APIView):
                 "phone_number": record.phone_number,
                 "claimed_institution": record.claimed_institution,
                 "caller_demands": record.caller_demands,
-                "confidence_score": confidence,
+                "confidence_score": None if is_official else confidence,
                 "verdict": verdict_api,
-                "risk_level": risk_level,
-                "risk_class": risk_class,
+                "risk_level": "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY",
+                "risk_class": "high" if is_spoofed else "medium",
                 "attestation": (
                     "Configured number-list match only — caller identity unverified"
                     if is_official
