@@ -135,8 +135,8 @@ class CallTrustVerifyView(APIView):
             if is_spoofed
             else CallCheck.Verdict.SUSPICIOUS
         )
-        findings["confidence_score"] = confidence
-        findings["risk_level"] = risk_level
+        findings["confidence_score"] = None if is_official else confidence
+        findings["risk_level"] = "HIGH RISK" if is_spoofed else "UNVERIFIED — NUMBER MATCH ONLY"
         create_kwargs = {
             "user_id": user_id,
             "phone_number": phone_number,
