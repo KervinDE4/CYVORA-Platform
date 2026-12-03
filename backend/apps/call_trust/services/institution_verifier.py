@@ -1,7 +1,9 @@
 """Grounded organisation lookup for Call Trust."""
+import ipaddress
 import json
 import os
 import re
+import socket
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse
 
@@ -59,9 +61,32 @@ def _host(url):
     return (urlparse(url).hostname or "").lower().removeprefix("www.")
 
 
+def _is_public_host(host):
+    if not host or host == "localhost" or host.endswith((".localhost", ".local", ".internal")):
+        return False
+    try:
+        addresses = {ipaddress.ip_address(host)}
+    except ValueError:
+        try:
+            addresses = {
+                ipaddress.ip_address(item[4][0])
+                for item in socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+            }
+        except (OSError, ValueError):
+            return False
+    return bool(addresses) and all(
+        address.is_global and not address.is_private and not address.is_loopback
+        and not address.is_link_local and not address.is_multicast and not address.is_reserved
+        for address in addresses
+    )
+
+
 def _same_site(url, root_host):
     host = _host(url)
-    return bool(host and (host == root_host or host.endswith("." + root_host)))
+    return bool(
+        host and _is_public_host(host)
+        and (host == root_host or host.endswith("." + root_host))
+    )
 
 
 def _gemini_grounded_search(name, country):
@@ -122,7 +147,6 @@ def _gemini_grounded_search(name, country):
         host_is_grounded = any(
             candidate_host == item
             or candidate_host.endswith("." + item)
-            or item.endswith("." + candidate_host)
             for item in grounded_hosts
         )
         if not host_is_grounded:
