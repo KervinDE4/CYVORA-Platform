@@ -100,15 +100,14 @@
                 <div class="field">
                   <label for="claimedInstitution">CLAIMED INSTITUTIONAL IDENTITY</label>
                   <select id="claimedInstitution">
-                    <option value="First National Bank (FNB) Eswatini — Retail Banking">
-                      First National Bank (FNB) Eswatini — Retail Banking
-                    </option>
+                    <option value="First National Bank (FNB) Eswatini — Retail Banking">First National Bank (FNB) Eswatini — Retail Banking</option>
                     <option value="Standard Bank Eswatini">Standard Bank Eswatini</option>
                     <option value="MTN Eswatini / MoMo">MTN Eswatini / MoMo</option>
                     <option value="Eswatini Revenue Service (ERS)">Eswatini Revenue Service (ERS)</option>
                     <option value="Eswatini Electricity Company (EEC)">Eswatini Electricity Company (EEC)</option>
-                    <option value="Other / Unspecified Institution">Other / Unspecified Institution</option>
+                    <option value="__custom__">Other / Enter institution</option>
                   </select>
+                  <input id="customInstitution" type="text" class="custom-field hidden" maxlength="160" placeholder="Enter the institution the caller claimed to represent" aria-label="Custom claimed institution" />
                 </div>
 
                 <button id="btnVerifyAuth" type="submit" class="btn-verify">
@@ -142,8 +141,19 @@
                     Urgent Loan / Prize / Refund
                   </button>
                 </div>
+                <div class="custom-demand-row">
+                  <input id="customDemand" type="text" class="custom-field" maxlength="300" placeholder="Something else? Describe what the caller wanted" aria-label="Other caller request" />
+                  <button id="addCustomDemand" type="button" class="btn-verify btn-add-demand">Add</button>
+                </div>
               </div>
             </form>
+            <section id="institutionLookupCard" class="institution-lookup panel hidden" aria-live="polite">
+              <div class="institution-lookup-heading">
+                <div><h3>Institution verification</h3><p id="institutionLookupStatus">Search for the organisation's official website and public contact details.</p></div>
+                <button id="lookupInstitutionBtn" type="button" class="btn-verify">Find institution</button>
+              </div>
+              <div id="institutionLookupResult" class="institution-lookup-result"></div>
+            </section>
 
             <div class="capability-strip">
               <span>• Direct E.164 Trunk Ingestion</span>
