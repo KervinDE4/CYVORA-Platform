@@ -26,6 +26,12 @@
   const form = document.getElementById("callerProbeForm");
   const numberInput = document.getElementById("inboundNumber");
   const institutionSelect = document.getElementById("claimedInstitution");
+  const customInstitutionInput = document.getElementById("customInstitution");
+  const lookupButton = document.getElementById("lookupInstitutionBtn");
+  const lookupStatus = document.getElementById("institutionLookupStatus");
+  const lookupResult = document.getElementById("institutionLookupResult");
+  const customDemandInput = document.getElementById("customDemand");
+  const addCustomDemandButton = document.getElementById("addCustomDemand");
   const chipsContainer = document.getElementById("callerDemandsGroup");
   const demandCountEl = document.getElementById("selectedDemandsCount");
   const btnVerify = document.getElementById("btnVerifyAuth");
@@ -68,6 +74,134 @@
   function updateDemandCount() {
     demandCountEl.textContent = `${selectedDemands.size} selected`;
   }
+
+  function getClaimedInstitution() {
+    if (institutionSelect?.value === "__custom__") {
+      return (customInstitutionInput?.value || "").trim();
+    }
+    return (institutionSelect?.value || "").trim();
+  }
+
+  institutionSelect?.addEventListener("change", () => {
+    const isCustom = institutionSelect.value === "__custom__";
+    customInstitutionInput?.classList.toggle("hidden", !isCustom);
+    if (isCustom) customInstitutionInput?.focus();
+  });
+
+  addCustomDemandButton?.addEventListener("click", () => {
+    const description = (customDemandInput?.value || "").trim();
+    if (!description) {
+      customDemandInput?.focus();
+      return;
+    }
+    const key = `custom:${description}`;
+    if (!selectedDemands.has(key)) {
+      selectedDemands.add(key);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "demand-chip selected";
+      chip.dataset.demand = key;
+      chip.textContent = description;
+      chipsContainer?.appendChild(chip);
+      updateDemandCount();
+    }
+    customDemandInput.value = "";
+  });
+
+  async function lookupInstitution() {
+    const institution = getClaimedInstitution();
+    if (!institution) {
+      lookupStatus.textContent = "Enter the institution the caller claimed to represent first.";
+      customInstitutionInput?.focus();
+      return;
+    }
+    lookupButton.disabled = true;
+    lookupButton.textContent = "Searching...";
+    lookupStatus.textContent = "Searching for the organisation and checking its official website...";
+    lookupResult.replaceChildren();
+
+    try {
+      const apiBase = window.CYVORA_CONFIG?.API_BASE_URL || "http://127.0.0.1:8000";
+      const token = await window.CyvoraAuth?.getBearerToken?.();
+      if (!token) throw new Error("Please sign in to use institution verification.");
+      const response = await fetch(`${apiBase}/api/v1/call-trust/institution-lookup/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ institution, country: "Eswatini" }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || `Institution lookup failed (${response.status}).`);
+
+      lookupStatus.textContent = data.message || "Lookup completed.";
+      const statusLine = document.createElement("p");
+      statusLine.className = "institution-result-status";
+      statusLine.textContent = data.status === "found"
+        ? `Organisation found: ${data.organisation_name || institution}`
+        : data.status === "unavailable"
+          ? "Live search is currently unavailable."
+          : "The organisation could not be confirmed from available sources.";
+      lookupResult.appendChild(statusLine);
+
+      if (data.official_website) {
+        const site = document.createElement("a");
+        site.href = data.official_website;
+        site.target = "_blank";
+        site.rel = "noopener noreferrer";
+        site.textContent = data.official_website;
+        site.className = "institution-source-link";
+        lookupResult.appendChild(site);
+      }
+      if (Array.isArray(data.contacts) && data.contacts.length) {
+        const heading = document.createElement("h4");
+        heading.textContent = "Public contacts found on the official website";
+        lookupResult.appendChild(heading);
+        data.contacts.forEach((contact) => {
+          const item = document.createElement("div");
+          item.className = "institution-contact";
+          const number = document.createElement("strong");
+          number.textContent = contact.number || "";
+          const source = document.createElement("a");
+          source.href = contact.source_url;
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "View source";
+          item.append(number, source);
+          lookupResult.appendChild(item);
+        });
+      }
+      if (data.contact_message) {
+        const guidance = document.createElement("p");
+        guidance.className = "institution-guidance";
+        guidance.textContent = data.contact_message;
+        lookupResult.appendChild(guidance);
+      }
+      if (Array.isArray(data.sources) && data.sources.length) {
+        const sourceHeading = document.createElement("h4");
+        sourceHeading.textContent = "Search and contact-page sources";
+        lookupResult.appendChild(sourceHeading);
+        data.sources.forEach((url) => {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = url;
+          link.className = "institution-source-link";
+          lookupResult.appendChild(link);
+        });
+      }
+      const warning = document.createElement("p");
+      warning.className = "institution-warning";
+      warning.textContent = "Important: Finding this organisation online does not verify that the caller works for it. Even if the call is rated safe, contact the organisation independently using the official website's published details. Do not call back the number that contacted you or share an OTP, PIN, or password.";
+      lookupResult.appendChild(warning);
+    } catch (error) {
+      lookupStatus.textContent = error?.message || "Institution lookup could not be completed.";
+    } finally {
+      lookupButton.disabled = false;
+      lookupButton.textContent = "Find institution";
+    }
+  }
+
+  lookupButton?.addEventListener("click", lookupInstitution);
 
   chipsContainer?.addEventListener("click", (e) => {
     const chip = e.target.closest(".demand-chip");
@@ -227,7 +361,12 @@
     errorBanner.textContent = "";
 
     const phone_number = numberInput.value.trim();
-    const claimed_institution = institutionSelect.value;
+    const claimed_institution = getClaimedInstitution();
+    if (!claimed_institution) {
+      errorBanner.textContent = "Enter the institution the caller claimed to represent.";
+      errorBanner.classList.remove("hidden");
+      return;
+    }
     const caller_demands = Array.from(selectedDemands);
 
     btnVerify.disabled = true;
