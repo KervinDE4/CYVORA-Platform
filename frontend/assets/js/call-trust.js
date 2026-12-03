@@ -252,11 +252,11 @@
       phone_number: phoneRaw,
       claimed_institution: institution,
       caller_demands: demands,
-      confidence_score: confidence,
-      verdict: isSpoofed ? "SPOOFED" : "LEGITIMATE",
+      confidence_score: isOfficial ? null : confidence,
+      verdict: isSpoofed ? "SPOOFED" : "NUMBER_MATCHED_UNVERIFIED",
       risk_level: riskLevel,
       risk_class: riskClass,
-      attestation: isOfficial ? "Level A (Full Attestation)" : "Level C (Gateway Only / Untrusted)",
+      attestation: isOfficial ? "Configured number-list match only — caller identity unverified" : "No configured number-list match — caller identity unverified",
       notes,
     };
   }
@@ -275,7 +275,7 @@
     dossierRiskPill.textContent = res.risk_level || (spoofed ? "HIGH RISK" : "LOW RISK");
     dossierRiskPill.className = `risk-pill ${res.risk_class || (spoofed ? "high" : "low")}`;
 
-    confidenceValue.textContent = `${res.confidence_score}%`;
+    confidenceValue.textContent = res.confidence_score == null ? "N/A" : `${res.confidence_score}%`;
     confidenceValue.style.color = spoofed ? "var(--red)" : "var(--amber)";
     confidenceLabel.textContent = spoofed ? "HIGH-RISK SIGNALS" : numberMatchedUnverified ? "NUMBER MATCH ONLY" : "NOT AUTHENTICATED";
     confidenceLabel.style.color = spoofed ? "var(--red)" : "var(--amber)";
