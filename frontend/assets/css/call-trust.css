@@ -486,3 +486,64 @@ body {
   font-size: 0.78rem;
   color: var(--muted, #8b9bb4);
 }
+
+/* Institution verification and user-entered caller details */
+.custom-field {
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-input);
+  color: var(--text);
+  font: inherit;
+}
+.custom-demand-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn-add-demand { height: auto; }
+.institution-lookup { margin-top: 14px; }
+.institution-lookup-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.institution-lookup-heading h3 { margin: 0; font-size: 1rem; }
+.institution-lookup-heading p,
+.institution-lookup-result p { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.institution-lookup-result { margin-top: 12px; overflow-wrap: anywhere; }
+.institution-result-status { font-weight: 700; }
+.institution-source-link {
+  display: block;
+  margin: 6px 0;
+  color: var(--cyan);
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+.institution-contact {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .85rem;
+}
+.institution-contact a { color: var(--cyan); }
+.institution-guidance {
+  padding: 10px 12px;
+  border-left: 3px solid var(--cyan);
+  background: rgba(24,182,230,.08);
+}
+.institution-warning {
+  padding: 12px;
+  border: 1px solid rgba(245,158,11,.45);
+  border-radius: 8px;
+  background: rgba(245,158,11,.08);
+  color: #fcd34d !important;
+}
