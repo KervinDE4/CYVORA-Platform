@@ -408,7 +408,7 @@
         phone_number,
         claimed_institution,
         caller_demands,
-        confidence_score: data.confidence_score ?? 12,
+        confidence_score: Object.prototype.hasOwnProperty.call(data, "confidence_score") ? data.confidence_score : 12,
         verdict: data.verdict ?? "SPOOFED",
         risk_level: data.risk_level ?? "HIGH RISK",
         risk_class: data.risk_class ?? "high",
